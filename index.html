@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LoveTV</title>
+<style>
+:root {
+--bg: #181c20;
+--surface: #21262c;
+--surface-2: #282f37;
+--border: #2e353d;
+--text: #e4e7eb;
+--muted: #9aa5b1;
+--accent: #6fb3a8;
+--accent-2: #7ca4c8;
+--amber: #d9b478;
+}
+
+* { box-sizing: border-box; }
+html, body {
+margin: 0;
+padding: 0;
+background: var(--bg);
+color: var(--text);
+font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+button, input, select {
+font: inherit;
+color: inherit;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+outline: 2px solid var(--accent);
+outline-offset: 2px;
+}
+
+/* Top bar with short centered logo */
+header {
+position: sticky;
+top: 0;
+z-index: 20;
+background: var(--surface);
+border-bottom: 1px solid var(--border);
+padding: 10px 14px;
+}
+
+.topbar {
+max-width: 1280px;
+margin: 0 auto;
+display: grid;
+grid-template-columns: 1fr auto 1fr;
+align-items: center;
+gap: 10px;
+}
+
+.logo-center {
+text-align: center;
+font-size: 1.25rem;
+font-weight: 700;
+letter-spacing: 0.04em;
+color: var(--text);
+padding: 4px 12px;
+border: 1px solid var(--border);
+border-radius: 6px;
+background: var(--bg);
+user-select: none;
+}
+.logo-center span { color: var(--accent); }
+
+.controls-left, .controls-right {
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+align-items: center;
+}
+.controls-right { justify-content: flex-end; }
+
+.pill, .btn {
+background: var(--bg);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 6px 10px;
+font-size: 0.88rem;
+cursor: pointer;
+}
+.pill.active, .btn.primary {
+background: var(--accent);
+color: #121619;
+border-color: var(--accent);
+font-weight: 600;
+}
+
+.search {
+background: var(--bg);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 6px 10px;
+font-size: 0.88rem;
+width: 170px;
+}
+
+/* Tabs */
+nav.tabs {
+max-width: 1280px;
+margin: 10px auto 0;
+padding: 0 14px;
+display: flex;
+flex-wrap: wrap;
+gap: 6px;
+}
+
+/* Main 2D layout */
+main {
+max-width: 1280px;
+margin: 12px auto 28px;
+padding: 0 14px;
+display: grid;
+grid-template-columns: 1fr 300px;
+gap: 14px;
+align-items: start;
+}
+@media (max-width: 920px) {
+main { grid-template-columns: 1fr; }
+.topbar { grid-template-columns: 1fr; justify-items: center; }
+.controls-left, .controls-right { justify-content: center; }
+}
+
+/* Player */
+.player-box {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+overflow: hidden;
+}
+
+.screen {
+position: relative;
+width: 100%;
+aspect-ratio: 16 / 9;
+background: #101417;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+video, iframe {
+width: 100%;
+height: 100%;
+border: 0;
+display: block;
+background: #101417;
+}
+
+.fallback-2d {
+padding: 20px;
+text-align: center;
+max-width: 520px;
+}
+.fallback-2d h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.fallback-2d p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+
+.player-bar {
+padding: 10px 12px;
+border-top: 1px solid var(--border);
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+align-items: center;
+justify-content: space-between;
+}
+.now-title { font-weight: 600; font-size: 0.98rem; }
+.now-meta { color: var(--muted); font-size: 0.84rem; }
+.player-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Grid */
+.section-head {
+margin: 14px 0 8px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+.section-head h3 { margin: 0; font-size: 1rem; }
+
+.grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+gap: 8px;
+}
+
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 10px;
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+.card.active { border-color: var(--accent); background: var(--surface-2); }
+.card-top { display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+.badge {
+font-size: 0.74rem;
+padding: 2px 6px;
+border-radius: 4px;
+background: var(--bg);
+border: 1px solid var(--border);
+color: var(--accent-2);
+}
+.card-title { font-weight: 600; font-size: 0.95rem; }
+.card-sub { color: var(--muted); font-size: 0.8rem; }
+.card-actions { display: flex; gap: 6px; margin-top: auto; }
+
+/* Chat */
+.chat-box {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 10px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+.chat-log {
+height: 320px;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 6px;
+font-size: 0.86rem;
+}
+.msg { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.msg strong { color: var(--accent); }
+.chat-form { display: flex; gap: 6px; }
+.chat-form input {
+flex: 1;
+min-width: 0;
+background: var(--bg);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 6px 8px;
+font-size: 0.86rem;
+}
+
+/* Simple modal */
+dialog {
+background: var(--surface);
+color: var(--text);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 14px;
+max-width: 440px;
+width: calc(100% - 24px);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-size: 0.88rem; }
+.field input, .field select {
+background: var(--bg);
+border: 1px solid var(--border);
+border-radius: 6px;
+padding: 7px 9px;
+}
+.row { display: flex; justify-content: flex-end; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+<div class="topbar">
+<div class="controls-left" id="countryPills">
+<button class="pill active" data-country="ALL">All</button>
+<button class="pill" data-country="IL">Israel</button>
+<button class="pill" data-country="US">USA</button>
+</div>
+<div class="logo-center" aria-label="LoveTV">Love<span>TV</span></div>
+<div class="controls-right">
+<input class="search" id="searchInput" type="search" placeholder="Search channel..." />
+<button class="btn" id="openAddBtn">+ Stream</button>
+<button class="btn" id="surfBtn">Surf</button>
+</div>
+</div>
+</header>
+
+<nav class="tabs" id="catTabs">
+<button class="pill active" data-cat="live">Live TV</button>
+<button class="pill" data-cat="movies">Movies</button>
+<button class="pill" data-cat="music">Music</button>
+<button class="pill" data-cat="kids">Kids</button>
+<button class="pill" data-cat="favorites">Favorites</button>
+</nav>
+
+<main>
+<section>
+<div class="player-box">
+<div class="screen" id="screen">
+<video id="videoEl" controls playsinline preload="metadata"></video>
+<iframe id="ytEl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none;"></iframe>
+<div class="fallback-2d" id="fallbackEl" style="display:none;">
+<h2 id="fbTitle">Channel Preview</h2>
+<p id="fbMsg">Add a free public .m3u8 HLS URL or YouTube live embed ID to play directly.</p>
+<button class="btn primary" id="fbAddBtn">Add Free Stream URL</button>
+</div>
+</div>
+<div class="player-bar">
+<div>
+<div class="now-title" id="nowTitle">Select a channel</div>
+<div class="now-meta" id="nowMeta">2D TV-safe mode • Free public streams</div>
+</div>
+<div class="player-actions">
+<button class="btn" id="favCurrentBtn">★ Save</button>
+<button class="btn" id="fsBtn">Fullscreen</button>
+</div>
+</div>
+</div>
+
+<div class="section-head">
+<h3 id="gridHeading">Channels</h3>
+<span class="now-meta" id="countLabel">0 channels</span>
+</div>
+<div class="grid" id="channelGrid"></div>
+</section>
+
+<aside class="chat-box">
+<div class="section-head" style="margin:0;">
+<h3>Room Chat</h3>
+<button class="btn" id="clearChatBtn">Clear</button>
+</div>
+<div class="chat-log" id="chatLog"></div>
+<form class="chat-form" id="chatForm">
+<input id="chatInput" type="text" placeholder="Say hi..." maxlength="160" />
+<button class="btn primary" type="submit">Send</button>
+</form>
+</aside>
+</main>
+
+<dialog id="addDialog">
+<form method="dialog" id="addForm">
+<h3 style="margin:0 0 10px;">Add Free Stream</h3>
+<div class="field">
+<label>Name</label>
+<input id="chName" required placeholder="e.g. My Public Feed" />
+</div>
+<div class="field">
+<label>Country</label>
+<select id="chCountry">
+<option value="IL">Israel</option>
+<option value="US">USA</option>
+</select>
+</div>
+<div class="field">
+<label>Tab</label>
+<select id="chCat">
+<option value="live">Live TV</option>
+<option value="movies">Movies</option>
+<option value="music">Music</option>
+<option value="kids">Kids</option>
+</select>
+</div>
+<div class="field">
+<label>Type</label>
+<select id="chType">
