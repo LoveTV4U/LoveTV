@@ -83,7 +83,7 @@
     .controls-left, .controls-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .controls-right { justify-content: flex-end; }
 
-    .pill, .btn {
+    .btn, .pill {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -153,6 +153,41 @@
     }
 
     .left-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .toy-box-frame {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: var(--radius);
+      transition: all 0.2s ease;
+    }
+
+    body.kids-mode .toy-box-frame {
+      position: relative;
+      border: 6px solid #ffd166;
+      border-radius: 24px;
+      padding: 12px;
+      background:
+        radial-gradient(circle at 18px 18px, rgba(255, 255, 255, 0.22) 4px, transparent 5px),
+        linear-gradient(180deg, #2b4570 0%, #1d2d4a 100%);
+      box-shadow:
+        0 10px 0 #d97777,
+        inset 0 0 0 4px #72efdd;
+    }
+
+    body.kids-mode .toy-box-frame::before {
+      content: "🧸 TOY BOX";
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #ff7b9c;
+      color: #fff9ec;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      border: 2px solid #fff9ec;
+    }
 
     .player-box {
       background: var(--surface);
@@ -368,9 +403,10 @@
     <div class="topbar">
       <div class="controls-left">
         <select class="select-compact" id="countrySelect" aria-label="Country filter">
-          <option value="ALL">IL + US</option>
+          <option value="ALL">IL + US + Kids</option>
           <option value="IL">Israel (IL)</option>
           <option value="US">USA (US)</option>
+          <option value="KIDS">Kids Feed</option>
         </select>
       </div>
       <div class="logo-center" aria-label="LoveTV">Love<span>TV</span></div>
@@ -391,57 +427,59 @@
   </nav>
 
   <div class="kids-banner" id="kidsBanner">
-    <span>🌈 Kids Zone — Filtering IL &amp; US kids channels</span>
+    <span>🌈 Toy Box Active — Kids &amp; Family feeds loaded</span>
     <button class="btn" id="kidsSurfBtn" type="button">🧸 Next Kids Pick</button>
   </div>
 
   <main>
     <div class="left-col">
-      <section class="player-box">
-        <div class="screen" id="screen">
-          <video id="videoEl" controls playsinline preload="metadata"></video>
-          <iframe id="ytEl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none;"></iframe>
-          <div class="fallback-2d" id="fallbackEl" style="display:none;">
-            <h2 id="fbTitle">Channel Preview</h2>
-            <p id="fbMsg">Stream unavailable in browser; auto-skipping...</p>
-            <div class="fallback-actions">
-              <a class="btn primary" id="fbExtLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Watch Externally</a>
-              <button class="btn" id="fbSkipBtn" type="button">Skip Now</button>
-              <button class="btn" id="fbAddBtn" type="button">Replace URL</button>
+      <div class="toy-box-frame">
+        <section class="player-box">
+          <div class="screen" id="screen">
+            <video id="videoEl" controls playsinline preload="metadata"></video>
+            <iframe id="ytEl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none;"></iframe>
+            <div class="fallback-2d" id="fallbackEl" style="display:none;">
+              <h2 id="fbTitle">Channel Preview</h2>
+              <p id="fbMsg">Stream unavailable in browser; auto-skipping...</p>
+              <div class="fallback-actions">
+                <a class="btn primary" id="fbExtLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Watch Externally</a>
+                <button class="btn" id="fbSkipBtn" type="button">Skip Now</button>
+                <button class="btn" id="fbAddBtn" type="button">Replace URL</button>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="player-bar">
-          <div>
-            <div class="now-title" id="nowTitle">Select a channel</div>
-            <div class="now-meta" id="nowMeta">Auto-skip always on • Ready</div>
+          <div class="player-bar">
+            <div>
+              <div class="now-title" id="nowTitle">Select a channel</div>
+              <div class="now-meta" id="nowMeta">Auto-skip always on • Ready</div>
+            </div>
+            <div class="player-actions">
+              <button class="btn" id="prevBtn" type="button">◀ Prev</button>
+              <button class="btn" id="nextBtn" type="button">Next ▶</button>
+              <button class="btn" id="muteBtn" type="button">Mute</button>
+              <button class="btn" id="favCurrentBtn" type="button">☆ Favorite</button>
+              <button class="btn" id="fsBtn" type="button">Fullscreen</button>
+            </div>
           </div>
-          <div class="player-actions">
-            <button class="btn" id="prevBtn" type="button">◀ Prev</button>
-            <button class="btn" id="nextBtn" type="button">Next ▶</button>
-            <button class="btn" id="muteBtn" type="button">Mute</button>
-            <button class="btn" id="favCurrentBtn" type="button">☆ Favorite</button>
-            <button class="btn" id="fsBtn" type="button">Fullscreen</button>
+          <div class="helper-strip">
+            <span id="feedStatus">Feeds: iptv-org IL, US, Kids &amp; Family</span>
+            <div class="helper-actions">
+              <button class="btn primary" id="reloadFeedsBtn" type="button">Reload Feeds</button>
+              <button class="btn" id="loadFreeTvBtn" type="button">Free-TV Fallback</button>
+              <button class="btn" id="openM3uBtn" type="button">Import M3U</button>
+              <button class="btn" id="resetBadBtn" type="button">Reset Skipped</button>
+            </div>
           </div>
-        </div>
-        <div class="helper-strip">
-          <span id="feedStatus">Feeds: iptv-org IL &amp; US + Free-TV fallback</span>
-          <div class="helper-actions">
-            <button class="btn primary" id="reloadFeedsBtn" type="button">Reload IL + US</button>
-            <button class="btn" id="loadFreeTvBtn" type="button">Free-TV Fallback</button>
-            <button class="btn" id="openM3uBtn" type="button">Import M3U</button>
-            <button class="btn" id="resetBadBtn" type="button">Reset Skipped</button>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <details class="hidden-catalog" id="catalogDrawer">
-        <summary>
-          <span id="catalogSummary">📋 Hidden Channel List (0)</span>
-          <span class="now-meta">Click to expand / collapse</span>
-        </summary>
-        <div class="catalog-list" id="catalogList"></div>
-      </details>
+        <details class="hidden-catalog" id="catalogDrawer">
+          <summary>
+            <span id="catalogSummary">📋 Hidden Channel List (0)</span>
+            <span class="now-meta">Click to expand / collapse</span>
+          </summary>
+          <div class="catalog-list" id="catalogList"></div>
+        </details>
+      </div>
 
       <section class="global-notes-box">
         <div class="notes-head">
@@ -475,10 +513,11 @@
         <input id="chName" required placeholder="e.g. Kan 11 or NASA Live" />
       </div>
       <div class="field">
-        <label>Country Code</label>
+        <label>Country / Tag</label>
         <select id="chCountry">
           <option value="IL">IL</option>
           <option value="US">US</option>
+          <option value="KIDS">KIDS</option>
         </select>
       </div>
       <div class="field">
@@ -509,10 +548,11 @@
         <input id="m3uUrl" value="https://iptv-org.github.io/iptv/countries/il.m3u" />
       </div>
       <div class="field">
-        <label>Default Country</label>
+        <label>Default Country / Tag</label>
         <select id="m3uCountry">
           <option value="IL">IL</option>
           <option value="US">US</option>
+          <option value="KIDS">KIDS</option>
         </select>
       </div>
       <div class="field">
@@ -528,10 +568,12 @@
 
   <script>
     const AUTO_SKIP = true;
-    const STORAGE_KEY = "lovetv_final_v1";
+    const STORAGE_KEY = "lovetv_new_index_v1";
     const FEEDS = {
       IL: "https://iptv-org.github.io/iptv/countries/il.m3u",
       US: "https://iptv-org.github.io/iptv/countries/us.m3u",
+      KIDS: "https://iptv-org.github.io/iptv/categories/kids.m3u",
+      FAMILY: "https://iptv-org.github.io/iptv/categories/family.m3u",
       FREE_TV: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
     };
     const TAB_LABELS = {
@@ -544,7 +586,7 @@
     const STARTERS = [
       { id: "yt-nasa", name: "NASA Live (YouTube)", country: "US", cat: "live", type: "youtube", url: "21X5lGlDOfg" },
       { id: "yt-lofi", name: "Lo-Fi Radio (YouTube)", country: "US", cat: "music", type: "youtube", url: "jfKfPfyJRdk" },
-      { id: "yt-kids", name: "Kids Storytime (YouTube)", country: "US", cat: "kids", type: "youtube", url: "aqz-KE-bpKQ" },
+      { id: "yt-kids", name: "Kids Storytime (YouTube)", country: "KIDS", cat: "kids", type: "youtube", url: "aqz-KE-bpKQ" },
       { id: "yt-movie", name: "Open Movie Reel (YouTube)", country: "US", cat: "movies", type: "youtube", url: "ysz5S6PUM-U" }
     ];
 
@@ -557,7 +599,8 @@
       favorites: [],
       channels: [...STARTERS],
       sharedNotes: [],
-      feedsLoaded: false
+      feedsLoaded: false,
+      kidsLoaded: false
     };
 
     try {
@@ -600,7 +643,8 @@
       return "hls";
     }
 
-    function classifyCat(name, group) {
+    function classifyCat(name, group, forcedCat = "") {
+      if (forcedCat) return forcedCat;
       const hay = `${name || ""} ${group || ""}`.toLowerCase();
       if (hay.includes("kid") || hay.includes("child") || hay.includes("toon") || hay.includes("cartoon") || hay.includes("nick") || hay.includes("disney")) return "kids";
       if (hay.includes("movie") || hay.includes("cinema") || hay.includes("film") || hay.includes("box office")) return "movies";
@@ -614,7 +658,7 @@
       return Math.abs(h).toString(36);
     }
 
-    function parseM3u(text, countryCode, limit = 250) {
+    function parseM3u(text, countryCode, forcedCat = "", limit = 250) {
       const lines = String(text || "").split(/\r?\n/);
       const seen = new Set(state.channels.map((c) => c.url));
       const out = [];
@@ -634,7 +678,7 @@
             id: `${countryCode.toLowerCase()}-${out.length}-${hashUrl(line)}`,
             name: name || `${countryCode} Stream ${out.length + 1}`,
             country: countryCode,
-            cat: classifyCat(name, group),
+            cat: classifyCat(name, group, forcedCat),
             type: detectType(line),
             url: line
           });
@@ -646,6 +690,14 @@
       return out;
     }
 
+    function mergeChannels(items) {
+      const byUrl = new Map(state.channels.map((c) => [c.url, c]));
+      for (const ch of items) {
+        if (!byUrl.has(ch.url)) byUrl.set(ch.url, ch);
+      }
+      state.channels = Array.from(byUrl.values()).slice(-900);
+    }
+
     async function loadIlAndUs(force = false) {
       if (!force && state.feedsLoaded && state.channels.length > STARTERS.length) return;
       document.getElementById("feedStatus").textContent = "Syncing IL & US M3U...";
@@ -654,12 +706,10 @@
         fetch(FEEDS.US).then((r) => (r.ok ? r.text() : Promise.reject()))
       ]);
       const added = [];
-      if (results[0].status === "fulfilled") added.push(...parseM3u(results[0].value, "IL", 150));
-      if (results[1].status === "fulfilled") added.push(...parseM3u(results[1].value, "US", 200));
+      if (results[0].status === "fulfilled") added.push(...parseM3u(results[0].value, "IL", "", 150));
+      if (results[1].status === "fulfilled") added.push(...parseM3u(results[1].value, "US", "", 200));
       if (added.length) {
-        const byId = new Map(state.channels.map((c) => [c.id, c]));
-        for (const ch of added) byId.set(ch.id, ch);
-        state.channels = Array.from(byId.values()).slice(-600);
+        mergeChannels(added);
         state.feedsLoaded = true;
         saveState();
         document.getElementById("feedStatus").textContent = `Synced IL + US (${added.length} feeds)`;
@@ -670,13 +720,32 @@
       }
     }
 
+    async function loadKidsFeeds(force = false) {
+      if (!force && state.kidsLoaded) return;
+      document.getElementById("feedStatus").textContent = "Syncing Kids & Family M3U...";
+      const results = await Promise.allSettled([
+        fetch(FEEDS.KIDS).then((r) => (r.ok ? r.text() : Promise.reject())),
+        fetch(FEEDS.FAMILY).then((r) => (r.ok ? r.text() : Promise.reject()))
+      ]);
+      const added = [];
+      if (results[0].status === "fulfilled") added.push(...parseM3u(results[0].value, "KIDS", "kids", 220));
+      if (results[1].status === "fulfilled") added.push(...parseM3u(results[1].value, "KIDS", "kids", 120));
+      if (added.length) {
+        mergeChannels(added);
+        state.kidsLoaded = true;
+        saveState();
+        document.getElementById("feedStatus").textContent = `Toy Box synced (${added.length} kids/family feeds)`;
+        renderCatalog();
+        renderFavorites();
+      }
+    }
+
     async function loadFreeTvFallback() {
       notify("Loading Free-TV fallback...");
       try {
         const res = await fetch(FEEDS.FREE_TV);
         if (!res.ok) throw new Error();
-        const text = await res.text();
-        const lines = text.split(/\r?\n/);
+        const lines = (await res.text()).split(/\r?\n/);
         const seen = new Set(state.channels.map((c) => c.url));
         const added = [];
         let name = "";
@@ -709,7 +778,7 @@
           }
         }
         if (added.length) {
-          state.channels = [...state.channels, ...added].slice(-700);
+          mergeChannels(added);
           saveState();
           renderCatalog();
           notify(`Added ${added.length} IL/US fallback streams.`);
@@ -892,7 +961,7 @@
       const pool = tabPool();
       document.getElementById("catalogSummary").textContent =
         `📋 Hidden ${TAB_LABELS[state.cat] || "Channel"} List (${pool.length})`;
-      document.getElementById("catalogList").innerHTML = pool.slice(0, 150).map((ch) => `
+      document.getElementById("catalogList").innerHTML = pool.slice(0, 200).map((ch) => `
         <div class="catalog-row${ch.id === state.activeId ? " active" : ""}">
           <span class="catalog-name" title="${escapeHtml(ch.name)}">[${escapeHtml(ch.country)}] ${escapeHtml(ch.name)}</span>
           <button class="btn" type="button" data-pick="${ch.id}">Play</button>
@@ -939,11 +1008,12 @@
       renderFavorites();
     }
 
-    document.getElementById("catTabs").addEventListener("click", (e) => {
+    document.getElementById("catTabs").addEventListener("click", async (e) => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
       state.cat = btn.dataset.cat;
       saveState();
+      if (state.cat === "kids") await loadKidsFeeds(false);
       renderCatalog();
       const pool = tabPool(state.cat);
       if (pool.length && !pool.some((c) => c.id === state.activeId)) {
@@ -952,7 +1022,10 @@
     });
 
     document.getElementById("countrySelect").addEventListener("change", (e) => { state.country = e.target.value; saveState(); renderCatalog(); });
-    document.getElementById("reloadFeedsBtn").addEventListener("click", () => loadIlAndUs(true));
+    document.getElementById("reloadFeedsBtn").addEventListener("click", async () => {
+      await loadIlAndUs(true);
+      await loadKidsFeeds(true);
+    });
     document.getElementById("loadFreeTvBtn").addEventListener("click", loadFreeTvFallback);
     document.getElementById("resetBadBtn").addEventListener("click", () => { badSessionIds.clear(); consecutiveSkips = 0; notify("Skipped list reset."); });
 
@@ -979,8 +1052,9 @@
     document.getElementById("nextBtn").addEventListener("click", () => stepChannel(1, true));
     document.getElementById("surfBtn").addEventListener("click", () => stepChannel(1, true));
     document.getElementById("fbSkipBtn").addEventListener("click", () => stepChannel(1, true));
-    document.getElementById("kidsSurfBtn").addEventListener("click", () => {
+    document.getElementById("kidsSurfBtn").addEventListener("click", async () => {
       state.cat = "kids";
+      await loadKidsFeeds(false);
       const pool = tabPool("kids");
       if (pool.length) playChannel(pool[Math.floor(Math.random() * pool.length)], true);
     });
@@ -1000,7 +1074,7 @@
     function openAdd() {
       const cur = findChannel(state.activeId);
       document.getElementById("chName").value = cur.name;
-      document.getElementById("chCountry").value = cur.country === "IL" ? "IL" : "US";
+      document.getElementById("chCountry").value = ["IL", "US", "KIDS"].includes(cur.country) ? cur.country : "US";
       document.getElementById("chCat").value = state.cat === "favorites" ? "live" : state.cat;
       document.getElementById("chUrl").value = cur.url || "";
       addDialog.showModal();
@@ -1032,9 +1106,9 @@
       if (!text && url) {
         try { const r = await fetch(url); if (r.ok) text = await r.text(); } catch (_) {}
       }
-      const parsed = parseM3u(text, country, 250);
+      const parsed = parseM3u(text, country, country === "KIDS" ? "kids" : "", 250);
       if (parsed.length) {
-        state.channels = [...parsed, ...state.channels].slice(-700);
+        mergeChannels(parsed);
         saveState();
         renderCatalog();
         notify(`Imported ${parsed.length} ${country} channels.`);
