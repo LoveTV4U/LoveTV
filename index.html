@@ -90,6 +90,10 @@
       padding: 7px 11px;
       font-size: 0.9rem;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .pill.active, .btn.primary {
       background: var(--accent);
@@ -167,7 +171,7 @@
     }
 
     video, iframe { width: 100%; height: 100%; border: 0; display: block; background: #101417; }
-    .fallback-2d { padding: 20px; text-align: center; max-width: 540px; }
+    .fallback-2d { padding: 20px; text-align: center; max-width: 560px; }
     .fallback-2d h2 { margin: 0 0 6px; font-size: 1.2rem; }
     .fallback-2d p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
     .fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -367,8 +371,8 @@
             <h2 id="fbTitle">Channel Preview</h2>
             <p id="fbMsg">Stream unavailable in this browser (CORS, geo-block, or missing link).</p>
             <div class="fallback-actions">
-              <button class="btn primary" id="fbSkipBtn" type="button">Next Working</button>
-              <button class="btn" id="fbTestBtn" type="button">Play Test Feed</button>
+              <a class="btn primary" id="fbExtLink" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Watch Externally</a>
+              <button class="btn" id="fbSkipBtn" type="button">Next Working</button>
               <button class="btn" id="fbAddBtn" type="button">Attach Stream URL</button>
             </div>
           </div>
@@ -388,9 +392,10 @@
           </div>
         </div>
         <div class="helper-strip">
-          <span id="feedStatus">Feeds: Load IL or US public M3U for continuous channels</span>
+          <span id="feedStatus">Feeds: Load Free-TV curated list or IL/US M3U</span>
           <div class="helper-actions">
-            <button class="btn primary" id="loadIlBtn" type="button">Load IL List</button>
+            <button class="btn primary" id="loadFreeTvBtn" type="button">Load Free-TV</button>
+            <button class="btn" id="loadIlBtn" type="button">Load IL List</button>
             <button class="btn" id="loadUsBtn" type="button">Load US List</button>
             <button class="btn" id="openM3uBtn" type="button">Import M3U</button>
             <button class="btn" id="exportBtn" type="button">Export JSON</button>
@@ -440,11 +445,11 @@
       <h3 style="margin:0 0 10px;">Add / Update Stream</h3>
       <div class="field">
         <label>Name</label>
-        <input id="chName" required placeholder="e.g. Kan 11 or Test Feed" />
+        <input id="chName" required placeholder="e.g. NASA Live or Kan 11" />
       </div>
       <div class="field">
         <label>Country Code</label>
-        <input id="chCountry" value="IL" maxlength="8" placeholder="IL, US..." />
+        <input id="chCountry" value="INT" maxlength="8" placeholder="INT, IL, US..." />
       </div>
       <div class="field">
         <label>Tab</label>
@@ -459,12 +464,13 @@
         <label>Type</label>
         <select id="chType">
           <option value="hls">HLS (.m3u8)</option>
-          <option value="youtube">YouTube Embed ID</option>
+          <option value="youtube">YouTube Embed / URL</option>
+          <option value="dailymotion">Dailymotion Embed / URL</option>
         </select>
       </div>
       <div class="field">
-        <label>URL or YouTube Video ID</label>
-        <input id="chUrl" required placeholder="https://.../stream.m3u8 or dQw4w9WgXcQ" />
+        <label>URL or Video ID</label>
+        <input id="chUrl" required placeholder="https://.../stream.m3u8 or YouTube/Dailymotion URL" />
       </div>
       <div class="row">
         <button class="btn" value="cancel">Cancel</button>
@@ -478,11 +484,11 @@
       <h3 style="margin:0 0 8px;">Import M3U Playlist</h3>
       <div class="field">
         <label>M3U URL</label>
-        <input id="m3uUrl" value="https://iptv-org.github.io/iptv/countries/il.m3u" />
+        <input id="m3uUrl" value="https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8" />
       </div>
       <div class="field">
         <label>Default Country Code</label>
-        <input id="m3uCountry" value="IL" maxlength="8" />
+        <input id="m3uCountry" value="INT" maxlength="8" />
       </div>
       <div class="field">
         <label>Or Paste M3U Text</label>
@@ -496,9 +502,9 @@
   </dialog>
 
   <script>
-    const STORAGE_KEY = "lovetv_tabs_v1";
-    const TEST_HLS = "https://ireplay.tv/test/blender.m3u8";
-    const COUNTRY_M3U = {
+    const STORAGE_KEY = "lovetv_freetv_v1";
+    const FEED_URLS = {
+      FREE_TV: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
       IL: "https://iptv-org.github.io/iptv/countries/il.m3u",
       US: "https://iptv-org.github.io/iptv/countries/us.m3u"
     };
@@ -511,25 +517,23 @@
     };
 
     const DEFAULT_CHANNELS = [
-      { id: "us-live-test", name: "Blender 24/7 Test", country: "US", cat: "live", type: "hls", url: TEST_HLS },
-      { id: "us-movies-test", name: "Classic Cinema Test", country: "US", cat: "movies", type: "hls", url: TEST_HLS },
-      { id: "us-music-test", name: "Beats & Loops Test", country: "US", cat: "music", type: "hls", url: TEST_HLS },
-      { id: "us-kids-test", name: "Cartoon Playground Test", country: "US", cat: "kids", type: "hls", url: TEST_HLS },
-      { id: "il-slot-kan", name: "Kan 11 (Slot)", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "il-slot-keshet", name: "Keshet 12 (Slot)", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "il-slot-reshet", name: "Reshet 13 (Slot)", country: "IL", cat: "live", type: "none", url: "" }
+      { id: "yt-nasa-live", name: "NASA Live (YouTube)", country: "US", cat: "live", type: "youtube", url: "21X5lGlDOfg" },
+      { id: "yt-lofi-radio", name: "Lo-Fi Radio (YouTube)", country: "INT", cat: "music", type: "youtube", url: "jfKfPfyJRdk" },
+      { id: "yt-kids-story", name: "Kids Storytime (YouTube)", country: "INT", cat: "kids", type: "youtube", url: "aqz-KE-bpKQ" },
+      { id: "yt-indie-reel", name: "Open Movie Reel (YouTube)", country: "INT", cat: "movies", type: "youtube", url: "ysz5S6PUM-U" },
+      { id: "il-slot-kan", name: "Kan 11 (Attach / Load Feed)", country: "IL", cat: "live", type: "none", url: "" }
     ];
 
     const state = {
       country: "ALL",
       cat: "live",
       search: "",
-      playableOnly: true,
-      autoSkip: true,
+      playableOnly: false,
+      autoSkip: false,
       commentsHidden: false,
       volume: 1,
       muted: false,
-      activeId: "us-live-test",
+      activeId: "yt-nasa-live",
       playlists: [{ id: "default-favs", name: "My Favorites", channels: [] }],
       activePlaylistId: "default-favs",
       customChannels: [],
@@ -558,7 +562,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function allChannels() { return [...DEFAULT_CHANNELS, ...state.customChannels]; }
@@ -596,8 +600,21 @@
 
     function extractYouTubeId(raw) {
       const s = String(raw || "").trim();
-      const m = s.match(/(?:youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{6,})/);
+      const m = s.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|live\/|shorts\/)|[?&]v=)([A-Za-z0-9_-]{6,})/);
       return m ? m[1] : s.split("&")[0];
+    }
+
+    function extractDailymotionId(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(?:dai\.ly\/|dailymotion\.com\/(?:video|embed\/video)\/)([A-Za-z0-9]+)/);
+      return m ? m[1] : s;
+    }
+
+    function externalUrlFor(ch) {
+      if (!ch || !ch.url) return "";
+      if (ch.type === "youtube") return `https://www.youtube.com/watch?v=${encodeURIComponent(extractYouTubeId(ch.url))}`;
+      if (ch.type === "dailymotion") return `https://www.dailymotion.com/video/${encodeURIComponent(extractDailymotionId(ch.url))}`;
+      return /^https?:\/\//i.test(ch.url) ? ch.url : "";
     }
 
     function updateMuteButton() {
@@ -610,14 +627,14 @@
 
     function syncCountrySelect() {
       const sel = document.getElementById("countrySelect");
-      const codes = new Set(["ALL", "IL", "US"]);
+      const codes = new Set(["ALL", "INT", "IL", "US"]);
       for (const ch of allChannels()) if (ch.country) codes.add(String(ch.country).toUpperCase());
       const prev = state.country;
       sel.innerHTML = "";
       for (const code of codes) {
         const opt = document.createElement("option");
         opt.value = code;
-        opt.textContent = code === "ALL" ? "All Countries" : code === "IL" ? "Israel (IL)" : code === "US" ? "USA (US)" : code;
+        opt.textContent = code === "ALL" ? "All Countries" : code === "INT" ? "International (INT)" : code === "IL" ? "Israel (IL)" : code === "US" ? "USA (US)" : code;
         sel.appendChild(opt);
       }
       sel.value = codes.has(prev) ? prev : "ALL";
@@ -642,11 +659,27 @@
       document.getElementById("deletePlaylistBtn").disabled = state.playlists.length <= 1;
     }
 
+    function showFallback(ch, msg) {
+      ytEl.style.display = "none";
+      videoEl.style.display = "none";
+      fallbackEl.style.display = "block";
+      document.getElementById("fbTitle").textContent = ch.name;
+      document.getElementById("fbMsg").textContent = msg;
+      const ext = document.getElementById("fbExtLink");
+      const href = externalUrlFor(ch);
+      if (href) {
+        ext.href = href;
+        ext.style.display = "inline-flex";
+      } else {
+        ext.style.display = "none";
+      }
+    }
+
     function handleStreamFailure(ch, msg) {
       showFallback(ch, msg);
-      if (state.autoSkip && skipAttempts < 6) {
+      if (state.autoSkip && skipAttempts < 4) {
         skipAttempts += 1;
-        skipTimer = setTimeout(() => skipToNextWorking(true), 1600);
+        skipTimer = setTimeout(() => skipToNextWorking(true), 1800);
       } else {
         skipAttempts = 0;
       }
@@ -676,15 +709,24 @@
         fallbackEl.style.display = "none";
         ytEl.style.display = "block";
         ytEl.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(extractYouTubeId(ch.url))}?autoplay=1&rel=0`;
-      } else if (ch.type === "hls" && ch.url) {
-        ytEl.style.display = "none";
+      } else if (ch.type === "dailymotion" && ch.url) {
+        videoEl.style.display = "none";
         fallbackEl.style.display = "none";
-        videoEl.style.display = "block";
-
-        if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        ytEl.style.display = "block";
+        ytEl.src = `https://geo.dailymotion.com/player.html?video=${encodeURIComponent(extractDailymotionId(ch.url))}`;
+      } else if (ch.type === "hls" && ch.url) {
+        if (location.protocol === "https:" && ch.url.startsWith("http://")) {
+          handleStreamFailure(ch, "Blocked by HTTPS mixed-content policy. Use Watch Externally or an HTTPS stream.");
+        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+          ytEl.style.display = "none";
+          fallbackEl.style.display = "none";
+          videoEl.style.display = "block";
           videoEl.src = ch.url;
-          videoEl.play().catch(() => handleStreamFailure(ch, "Playback blocked or offline."));
+          videoEl.play().catch(() => handleStreamFailure(ch, "HLS playback blocked or offline in browser."));
         } else {
+          ytEl.style.display = "none";
+          fallbackEl.style.display = "none";
+          videoEl.style.display = "block";
           const Hls = await ensureHlsJs();
           if (Hls && Hls.isSupported()) {
             hlsInstance = new Hls({ maxBufferLength: 10, lowLatencyMode: false });
@@ -695,26 +737,21 @@
               videoEl.play().catch(() => {});
             });
             hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-              if (data.fatal) handleStreamFailure(ch, "Stream failed (CORS, geo-block, or offline URL).");
+              if (data.fatal) {
+                const code = data.response && data.response.code ? `HTTP ${data.response.code}` : data.details || "network/CORS";
+                handleStreamFailure(ch, `HLS failed (${code}). Try Watch Externally or toggle Auto-Skip off.`);
+              }
             });
           } else {
-            showFallback(ch, "This TV browser does not support HLS here.");
+            showFallback(ch, "This browser does not support HLS here.");
           }
         }
       } else {
-        showFallback(ch, "No link attached yet. Load IL/US feeds, play the test feed, or attach a URL.");
+        showFallback(ch, "No link attached yet. Click Load Free-TV or attach a URL.");
       }
 
       renderGrid();
       renderComments();
-    }
-
-    function showFallback(ch, msg) {
-      ytEl.style.display = "none";
-      videoEl.style.display = "none";
-      fallbackEl.style.display = "block";
-      document.getElementById("fbTitle").textContent = ch.name;
-      document.getElementById("fbMsg").textContent = msg;
     }
 
     function filteredChannels() {
@@ -724,7 +761,7 @@
         const countryOk = state.country === "ALL" || String(ch.country).toUpperCase() === state.country;
         const catOk = state.cat === "favorites" ? pl.channels.includes(ch.id) : ch.cat === state.cat;
         const playableOk = !state.playableOnly || isPlayable(ch);
-        const searchOk = !q || ch.name.toLowerCase().includes(q);
+        const searchOk = !q || ch.name.toLowerCase().includes(q) || String(ch.country).toLowerCase().includes(q);
         return countryOk && catOk && playableOk && searchOk;
       });
     }
@@ -742,7 +779,7 @@
       document.getElementById("toggleCommentsBtn").textContent = state.commentsHidden ? "Show Comments" : "Hide Comments";
       document.getElementById("feedStatus").textContent = state.lastFeedSync
         ? `Synced: ${state.lastFeedSync}`
-        : "Feeds: Load IL or US public M3U for continuous channels";
+        : "Feeds: Load Free-TV curated list or IL/US M3U";
 
       const pl = activePlaylist();
       document.getElementById("gridHeading").textContent =
@@ -754,11 +791,7 @@
       grid.innerHTML = "";
 
       if (!list.length) {
-        grid.innerHTML = `<div class="card"><div class="card-sub">${
-          state.playableOnly
-            ? "No playable channels in this tab/filter. Click Playable Only to view slots or Load IL/US List."
-            : "No channels match this filter."
-        }</div></div>`;
+        grid.innerHTML = `<div class="card"><div class="card-sub">No channels match this filter. Try All Countries, clear search, or click Load Free-TV.</div></div>`;
         return;
       }
 
@@ -796,31 +829,41 @@
       return "live";
     }
 
-    function parseM3uText(text, country, limit = 200) {
+    function detectType(url) {
+      if (/youtu\.be\/|youtube\.com\//i.test(url)) return "youtube";
+      if (/dai\.ly\/|dailymotion\.com\//i.test(url)) return "dailymotion";
+      return "hls";
+    }
+
+    function parseM3uText(text, fallbackCountry, limit = 300) {
       const lines = String(text || "").split(/\r?\n/);
       const existingUrls = new Set(allChannels().map((c) => c.url).filter(Boolean));
       const items = [];
       let name = "";
+      let country = fallbackCountry;
       let cat = "live";
       for (const raw of lines) {
         const line = raw.trim();
         if (!line) continue;
         if (line.startsWith("#EXTINF:")) {
           const grp = line.match(/group-title="([^"]*)"/i);
+          const tvgc = line.match(/tvg-country="([^"]*)"/i);
           cat = mapGroupToCat(grp ? grp[1] : "");
+          country = (tvgc && tvgc[1] ? tvgc[1] : fallbackCountry || "INT").toUpperCase().slice(0, 8);
           const comma = line.lastIndexOf(",");
-          name = comma >= 0 ? line.slice(comma + 1).trim() : "M3U Channel";
+          name = comma >= 0 ? line.slice(comma + 1).trim() : "Channel";
         } else if (!line.startsWith("#") && /^https?:\/\//i.test(line) && !existingUrls.has(line)) {
           existingUrls.add(line);
           items.push({
-            id: `m3u-${country.toLowerCase()}-${Date.now()}-${items.length}`,
+            id: `m3u-${Date.now()}-${items.length}`,
             name: name || `Stream ${items.length + 1}`,
             country,
             cat,
-            type: "hls",
+            type: detectType(line),
             url: line
           });
           name = "";
+          country = fallbackCountry;
           cat = "live";
           if (items.length >= limit) break;
         }
@@ -828,27 +871,24 @@
       return items;
     }
 
-    async function loadCountryFeed(countryCode) {
-      const url = COUNTRY_M3U[countryCode];
-      if (!url) return;
-      notify(`Loading ${countryCode} M3U...`);
+    async function loadFeed(label, url, countryCode) {
+      notify(`Loading ${label}...`);
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
-        const added = parseM3uText(text, countryCode, 200);
+        const added = parseM3uText(text, countryCode, 300);
         if (added.length) {
-          state.customChannels = [...state.customChannels, ...added].slice(-400);
-          state.country = countryCode;
-          state.lastFeedSync = `${countryCode} (${added.length} added)`;
+          state.customChannels = [...state.customChannels, ...added].slice(-500);
+          state.lastFeedSync = `${label} (${added.length} added)`;
           saveState();
           renderGrid();
-          notify(`Added ${added.length} ${countryCode} channels.`);
+          notify(`Added ${added.length} channels from ${label}.`);
         } else {
-          notify(`No new ${countryCode} channels to add.`);
+          notify(`No new channels found in ${label}.`);
         }
       } catch (_) {
-        notify(`Could not fetch ${countryCode} M3U directly (CORS/network).`);
+        notify(`Could not fetch ${label} directly (CORS/network).`);
       }
     }
 
@@ -880,8 +920,9 @@
       }
     }
 
-    document.getElementById("loadIlBtn").addEventListener("click", () => loadCountryFeed("IL"));
-    document.getElementById("loadUsBtn").addEventListener("click", () => loadCountryFeed("US"));
+    document.getElementById("loadFreeTvBtn").addEventListener("click", () => loadFeed("Free-TV", FEED_URLS.FREE_TV, "INT"));
+    document.getElementById("loadIlBtn").addEventListener("click", () => loadFeed("IL", FEED_URLS.IL, "IL"));
+    document.getElementById("loadUsBtn").addEventListener("click", () => loadFeed("US", FEED_URLS.US, "US"));
     document.getElementById("countrySelect").addEventListener("change", (e) => { state.country = e.target.value; saveState(); renderGrid(); });
     document.getElementById("playableOnlyBtn").addEventListener("click", () => { state.playableOnly = !state.playableOnly; saveState(); renderGrid(); });
     document.getElementById("autoSkipBtn").addEventListener("click", () => { state.autoSkip = !state.autoSkip; saveState(); renderGrid(); });
@@ -896,8 +937,7 @@
     document.getElementById("kidsSurfBtn").addEventListener("click", () => {
       const kids = allChannels().filter((c) => c.cat === "kids" && isPlayable(c));
       if (!kids.length) return notify("No playable kids streams yet.");
-      const pick = kids[Math.floor(Math.random() * kids.length)];
-      playChannel(pick);
+      playChannel(kids[Math.floor(Math.random() * kids.length)]);
     });
 
     let searchTimer = null;
@@ -952,7 +992,6 @@
     document.getElementById("nextBtn").addEventListener("click", () => stepChannel(1));
     document.getElementById("surfBtn").addEventListener("click", () => skipToNextWorking(false));
     document.getElementById("fbSkipBtn").addEventListener("click", () => skipToNextWorking(false));
-    document.getElementById("fbTestBtn").addEventListener("click", () => playChannel(DEFAULT_CHANNELS[0]));
     document.getElementById("toggleCommentsBtn").addEventListener("click", () => {
       state.commentsHidden = !state.commentsHidden;
       saveState();
@@ -967,9 +1006,9 @@
       const cur = activeChannel();
       if (cur) {
         document.getElementById("chName").value = cur.name;
-        document.getElementById("chCountry").value = cur.country || "IL";
+        document.getElementById("chCountry").value = cur.country || "INT";
         document.getElementById("chCat").value = cur.cat === "favorites" ? "live" : cur.cat;
-        document.getElementById("chType").value = cur.type === "youtube" ? "youtube" : "hls";
+        document.getElementById("chType").value = ["youtube", "dailymotion"].includes(cur.type) ? cur.type : "hls";
         document.getElementById("chUrl").value = cur.url || "";
       }
       addDialog.showModal();
@@ -979,13 +1018,14 @@
     document.getElementById("addForm").addEventListener("submit", (e) => {
       if (e.submitter && e.submitter.value === "cancel") return;
       const name = document.getElementById("chName").value.trim();
-      const country = (document.getElementById("chCountry").value.trim() || "IL").toUpperCase();
+      const country = (document.getElementById("chCountry").value.trim() || "INT").toUpperCase();
       const cat = document.getElementById("chCat").value;
-      const type = document.getElementById("chType").value;
-      const url = document.getElementById("chUrl").value.trim();
-      if (!name || !url) return;
-      const ch = { id: "custom-" + Date.now(), name, country, cat, type, url };
-      state.customChannels = [...state.customChannels, ch].slice(-400);
+      const rawUrl = document.getElementById("chUrl").value.trim();
+      const chosenType = document.getElementById("chType").value;
+      const type = /^https?:\/\//i.test(rawUrl) ? detectType(rawUrl) : chosenType;
+      if (!name || !rawUrl) return;
+      const ch = { id: "custom-" + Date.now(), name, country, cat, type, url: rawUrl };
+      state.customChannels = [...state.customChannels, ch].slice(-500);
       state.cat = cat;
       saveState();
       playChannel(ch);
@@ -996,15 +1036,15 @@
     document.getElementById("openM3uBtn").addEventListener("click", () => m3uDialog.showModal());
     document.getElementById("m3uForm").addEventListener("submit", async (e) => {
       if (e.submitter && e.submitter.value === "cancel") return;
-      const country = (document.getElementById("m3uCountry").value.trim() || "IL").toUpperCase();
+      const country = (document.getElementById("m3uCountry").value.trim() || "INT").toUpperCase();
       const url = document.getElementById("m3uUrl").value.trim();
       let text = document.getElementById("m3uText").value.trim();
       if (!text && url) {
         try { const res = await fetch(url); if (res.ok) text = await res.text(); } catch (_) {}
       }
-      const added = parseM3uText(text, country, 200);
+      const added = parseM3uText(text, country, 300);
       if (added.length) {
-        state.customChannels = [...state.customChannels, ...added].slice(-400);
+        state.customChannels = [...state.customChannels, ...added].slice(-500);
         state.lastFeedSync = `${country} (${added.length} added)`;
         saveState();
         renderGrid();
@@ -1035,7 +1075,7 @@
       if (!file) return;
       try {
         const data = JSON.parse(await file.text());
-        if (Array.isArray(data.customChannels)) state.customChannels = data.customChannels.slice(0, 400);
+        if (Array.isArray(data.customChannels)) state.customChannels = data.customChannels.slice(0, 500);
         if (Array.isArray(data.playlists) && data.playlists.length) {
           state.playlists = data.playlists;
           state.activePlaylistId = data.activePlaylistId || data.playlists[0].id;
