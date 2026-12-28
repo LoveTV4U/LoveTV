@@ -26,12 +26,8 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     }
 
-    button, input, select, textarea {
-      font: inherit;
-      color: inherit;
-    }
-
-    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -60,7 +56,6 @@
       line-height: 1;
       font-weight: 800;
       letter-spacing: 0.05em;
-      color: var(--text);
       padding: 6px 22px;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -70,12 +65,7 @@
     }
     .logo-center span { color: var(--accent); }
 
-    .controls-left, .controls-right {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .controls-left, .controls-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .controls-right { justify-content: flex-end; }
 
     .pill, .btn {
@@ -92,10 +82,7 @@
       border-color: var(--accent);
       font-weight: 600;
     }
-    .btn.danger {
-      border-color: #5b383b;
-      color: var(--danger);
-    }
+    .btn.danger { border-color: #5b383b; color: var(--danger); }
 
     .search, .select-compact {
       background: var(--bg);
@@ -124,11 +111,9 @@
       gap: 14px;
       align-items: start;
     }
-    main.chat-hidden {
-      grid-template-columns: 1fr;
-    }
+    main.panel-hidden { grid-template-columns: 1fr; }
     @media (max-width: 920px) {
-      main, main.chat-hidden { grid-template-columns: 1fr; }
+      main, main.panel-hidden { grid-template-columns: 1fr; }
       .topbar { grid-template-columns: 1fr; justify-items: center; }
       .controls-left, .controls-right { justify-content: center; }
     }
@@ -150,19 +135,8 @@
       justify-content: center;
     }
 
-    video, iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #101417;
-    }
-
-    .fallback-2d {
-      padding: 20px;
-      text-align: center;
-      max-width: 540px;
-    }
+    video, iframe { width: 100%; height: 100%; border: 0; display: block; background: #101417; }
+    .fallback-2d { padding: 20px; text-align: center; max-width: 540px; }
     .fallback-2d h2 { margin: 0 0 6px; font-size: 1.2rem; }
     .fallback-2d p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
     .fallback-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -218,12 +192,7 @@
     }
     .section-head h3 { margin: 0; font-size: 1rem; }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-      gap: 8px;
-    }
-
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -247,7 +216,7 @@
     .card-sub { color: var(--muted); font-size: 0.8rem; }
     .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
 
-    .chat-box {
+    .comments-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -256,7 +225,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .chat-log {
+    .comments-log {
       height: 320px;
       overflow-y: auto;
       display: flex;
@@ -264,18 +233,28 @@
       gap: 6px;
       font-size: 0.86rem;
     }
-    .msg { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-    .msg strong { color: var(--accent); }
-    .chat-form { display: flex; gap: 6px; }
-    .chat-form input {
-      flex: 1;
-      min-width: 0;
+    .comment-item {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .comment-meta { color: var(--muted); font-size: 0.75rem; }
+    .comment-form { display: flex; flex-direction: column; gap: 6px; }
+    .comment-form textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 64px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
       font-size: 0.86rem;
     }
+    .comment-form-row { display: flex; gap: 6px; justify-content: flex-end; }
 
     .toast {
       position: fixed;
@@ -284,7 +263,6 @@
       z-index: 50;
       background: var(--surface-2);
       border: 1px solid var(--accent);
-      color: var(--text);
       padding: 8px 12px;
       border-radius: 6px;
       font-size: 0.86rem;
@@ -320,16 +298,17 @@
       <div class="controls-left">
         <select class="select-compact" id="countrySelect" aria-label="Country filter">
           <option value="ALL">All Countries</option>
-          <option value="IL">Israel</option>
-          <option value="US">USA</option>
+          <option value="IL">Israel (IL)</option>
+          <option value="US">USA (US)</option>
         </select>
-        <button class="pill" id="playableOnlyBtn" type="button">Playable Only</button>
+        <button class="pill active" id="playableOnlyBtn" type="button">Playable Only</button>
+        <button class="pill" id="autoSkipBtn" type="button">Auto-Skip</button>
       </div>
       <div class="logo-center" aria-label="LoveTV">Love<span>TV</span></div>
       <div class="controls-right">
         <input class="search" id="searchInput" type="search" placeholder="Search channel..." />
         <button class="btn" id="openAddBtn" type="button">+ Stream</button>
-        <button class="btn" id="surfBtn" type="button">Surf</button>
+        <button class="btn primary" id="surfBtn" type="button">Surf</button>
       </div>
     </div>
   </header>
@@ -350,10 +329,10 @@
           <iframe id="ytEl" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="display:none;"></iframe>
           <div class="fallback-2d" id="fallbackEl" style="display:none;">
             <h2 id="fbTitle">Channel Preview</h2>
-            <p id="fbMsg">This slot does not have a live link yet. Try the test feed or attach a stream URL.</p>
+            <p id="fbMsg">Stream unavailable in this browser (CORS, geo-block, or missing link).</p>
             <div class="fallback-actions">
-              <button class="btn primary" id="fbTestBtn" type="button">Play Test Feed</button>
-              <button class="btn" id="fbSkipBtn" type="button">Next Working</button>
+              <button class="btn primary" id="fbSkipBtn" type="button">Next Working</button>
+              <button class="btn" id="fbTestBtn" type="button">Play Test Feed</button>
               <button class="btn" id="fbAddBtn" type="button">Attach Stream URL</button>
             </div>
           </div>
@@ -367,14 +346,16 @@
             <button class="btn" id="prevBtn" type="button">◀ Prev</button>
             <button class="btn" id="nextBtn" type="button">Next ▶</button>
             <button class="btn" id="muteBtn" type="button">Mute</button>
-            <button class="btn" id="favCurrentBtn" type="button">☆ Save</button>
-            <button class="btn" id="toggleChatBtn" type="button">Hide Chat</button>
+            <button class="btn" id="favCurrentBtn" type="button">☆ Add List</button>
+            <button class="btn" id="toggleCommentsBtn" type="button">Hide Comments</button>
             <button class="btn" id="fsBtn" type="button">Fullscreen</button>
           </div>
         </div>
         <div class="helper-strip">
-          <span>D-pad/Arrows move • <strong>P/N</strong> surf • <strong>M</strong> mute</span>
+          <span id="feedStatus">Feeds: Load IL or US public M3U for continuous channels</span>
           <div class="helper-actions">
+            <button class="btn primary" id="loadIlBtn" type="button">Load IL List</button>
+            <button class="btn" id="loadUsBtn" type="button">Load US List</button>
             <button class="btn" id="openM3uBtn" type="button">Import M3U</button>
             <button class="btn" id="exportBtn" type="button">Export JSON</button>
             <button class="btn" id="importJsonBtn" type="button">Restore JSON</button>
@@ -391,7 +372,7 @@
           <button class="btn" id="newPlaylistBtn" type="button">+ New Playlist</button>
           <button class="btn danger" id="deletePlaylistBtn" type="button">Delete</button>
         </div>
-        <span class="now-meta" id="playlistInfo">Showing only channels in this playlist</span>
+        <span class="now-meta">Showing only channels in this playlist</span>
       </div>
 
       <div class="section-head">
@@ -401,15 +382,17 @@
       <div class="grid" id="channelGrid"></div>
     </section>
 
-    <aside class="chat-box" id="chatPanel">
+    <aside class="comments-box" id="commentsPanel">
       <div class="section-head" style="margin:0;">
-        <h3>Room Chat (Local)</h3>
-        <button class="btn" id="clearChatBtn" type="button">Clear</button>
+        <h3 id="commentsHeading">Comments</h3>
+        <button class="btn" id="clearCommentsBtn" type="button">Clear</button>
       </div>
-      <div class="chat-log" id="chatLog"></div>
-      <form class="chat-form" id="chatForm">
-        <input id="chatInput" type="text" placeholder="Say hi..." maxlength="160" />
-        <button class="btn primary" type="submit">Send</button>
+      <div class="comments-log" id="commentsLog"></div>
+      <form class="comment-form" id="commentForm">
+        <textarea id="commentInput" placeholder="Leave a note or stream status for this channel..." maxlength="280"></textarea>
+        <div class="comment-form-row">
+          <button class="btn primary" type="submit">Post Comment</button>
+        </div>
       </form>
     </aside>
   </main>
@@ -425,7 +408,7 @@
       </div>
       <div class="field">
         <label>Country Code</label>
-        <input id="chCountry" value="US" maxlength="8" placeholder="US, IL, GB..." />
+        <input id="chCountry" value="IL" maxlength="8" placeholder="IL, US..." />
       </div>
       <div class="field">
         <label>Tab</label>
@@ -444,676 +427,4 @@
         </select>
       </div>
       <div class="field">
-        <label>URL or YouTube Video ID</label>
-        <input id="chUrl" required placeholder="https://.../stream.m3u8 or dQw4w9WgXcQ" />
-      </div>
-      <div class="row">
-        <button class="btn" value="cancel">Cancel</button>
-        <button class="btn primary" value="default">Save</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="m3uDialog">
-    <form method="dialog" id="m3uForm">
-      <h3 style="margin:0 0 8px;">Import M3U Playlist</h3>
-      <p class="now-meta" style="margin:0 0 10px;">Paste a CORS-open M3U URL or raw #EXTINF lines.</p>
-      <div class="field">
-        <label>M3U URL</label>
-        <input id="m3uUrl" placeholder="https://iptv-org.github.io/iptv/countries/us.m3u" />
-      </div>
-      <div class="field">
-        <label>Default Country Code</label>
-        <input id="m3uCountry" value="US" maxlength="8" />
-      </div>
-      <div class="field">
-        <label>Or Paste M3U Text</label>
-        <textarea id="m3uText" rows="5" placeholder="#EXTINF:-1,Example TV&#10;https://example.com/live.m3u8"></textarea>
-      </div>
-      <div class="row">
-        <button class="btn" value="cancel">Cancel</button>
-        <button class="btn primary" value="default">Import</button>
-      </div>
-    </form>
-  </dialog>
-
-  <script>
-    const STORAGE_KEY = "lovetv_final_v1";
-    const TEST_HLS = "https://ireplay.tv/test/blender.m3u8";
-    const TAB_LABELS = {
-      live: "Live TV",
-      movies: "Movies",
-      music: "Music",
-      kids: "Kids",
-      favorites: "Favorites"
-    };
-
-    const DEFAULT_CHANNELS = [
-      { id: "us-live-test", name: "Blender 24/7 Test", country: "US", cat: "live", type: "hls", url: TEST_HLS },
-      { id: "il-live-1", name: "Kan 11", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "il-live-2", name: "Keshet 12", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "il-live-3", name: "Reshet 13", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "il-live-4", name: "i24News", country: "IL", cat: "live", type: "none", url: "" },
-      { id: "us-live-1", name: "ABC News Live", country: "US", cat: "live", type: "none", url: "" },
-      { id: "us-live-2", name: "CBS News", country: "US", cat: "live", type: "none", url: "" },
-      { id: "us-movies-1", name: "Classic Cinema Test", country: "US", cat: "movies", type: "hls", url: TEST_HLS },
-      { id: "il-movies-1", name: "Israel Cinema Slot", country: "IL", cat: "movies", type: "none", url: "" },
-      { id: "us-music-1", name: "Lo-Fi Radio Slot", country: "US", cat: "music", type: "none", url: "" },
-      { id: "il-music-1", name: "Music IL Slot", country: "IL", cat: "music", type: "none", url: "" },
-      { id: "il-kids-1", name: "Kan Educational Slot", country: "IL", cat: "kids", type: "none", url: "" },
-      { id: "us-kids-1", name: "PBS Kids Slot", country: "US", cat: "kids", type: "none", url: "" }
-    ];
-
-    const state = {
-      country: "ALL",
-      cat: "live",
-      search: "",
-      playableOnly: false,
-      chatHidden: false,
-      volume: 1,
-      muted: false,
-      activeId: "us-live-test",
-      favorites: [],
-      playlists: [
-        { id: "default-favs", name: "My Favorites", channels: [] }
-      ],
-      activePlaylistId: "default-favs",
-      customChannels: [],
-      chat: [{ user: "Host", text: "Welcome to LoveTV. Local chat is active on this browser." }]
-    };
-
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      if (saved && typeof saved === "object") Object.assign(state, saved);
-    } catch (_) {}
-
-    if (!Array.isArray(state.playlists) || !state.playlists.length) {
-      state.playlists = [{ id: "default-favs", name: "My Favorites", channels: [...state.favorites] }];
-      state.activePlaylistId = "default-favs";
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
-
-    let toastTimer = null;
-    function notify(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-    }
-
-    function allChannels() {
-      return [...DEFAULT_CHANNELS, ...state.customChannels];
-    }
-
-    function activePlaylist() {
-      return state.playlists.find((p) => p.id === state.activePlaylistId) || state.playlists[0];
-    }
-
-    function isPlayable(ch) {
-      return Boolean(ch && ch.type && ch.type !== "none" && ch.url);
-    }
-
-    let hlsInstance = null;
-    let hlsScriptPromise = null;
-    const videoEl = document.getElementById("videoEl");
-    const ytEl = document.getElementById("ytEl");
-    const fallbackEl = document.getElementById("fallbackEl");
-    videoEl.volume = Math.min(1, Math.max(0, Number(state.volume) || 1));
-    videoEl.muted = Boolean(state.muted);
-
-    function destroyHls() {
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
-    }
-
-    function ensureHlsJs() {
-      if (window.Hls) return Promise.resolve(window.Hls);
-      if (hlsScriptPromise) return hlsScriptPromise;
-      hlsScriptPromise = new Promise((resolve) => {
-        const s = document.createElement("script");
-        s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js";
-        s.onload = () => resolve(window.Hls || null);
-        s.onerror = () => resolve(null);
-        document.head.appendChild(s);
-      });
-      return hlsScriptPromise;
-    }
-
-    function extractYouTubeId(raw) {
-      const s = String(raw || "").trim();
-      const shortMatch = s.match(/youtu\.be\/([A-Za-z0-9_-]{6,})/);
-      if (shortMatch) return shortMatch[1];
-      const watchMatch = s.match(/[?&]v=([A-Za-z0-9_-]{6,})/);
-      if (watchMatch) return watchMatch[1];
-      const embedMatch = s.match(/embed\/([A-Za-z0-9_-]{6,})/);
-      if (embedMatch) return embedMatch[1];
-      return s.split("&")[0];
-    }
-
-    function updateMuteButton() {
-      document.getElementById("muteBtn").textContent = videoEl.muted ? "Unmute" : "Mute";
-    }
-
-    function syncCountrySelect() {
-      const sel = document.getElementById("countrySelect");
-      const codes = new Set(["ALL", "IL", "US"]);
-      for (const ch of allChannels()) {
-        if (ch.country) codes.add(String(ch.country).toUpperCase());
-      }
-      const prev = state.country;
-      sel.innerHTML = "";
-      for (const code of codes) {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = code === "ALL" ? "All Countries" : code === "IL" ? "Israel (IL)" : code === "US" ? "USA (US)" : code;
-        sel.appendChild(opt);
-      }
-      sel.value = codes.has(prev) ? prev : "ALL";
-      state.country = sel.value;
-    }
-
-    function syncPlaylistSelect() {
-      const bar = document.getElementById("playlistBar");
-      bar.style.display = state.cat === "favorites" ? "flex" : "none";
-      if (state.cat !== "favorites") return;
-
-      const sel = document.getElementById("playlistSelect");
-      sel.innerHTML = "";
-      for (const pl of state.playlists) {
-        const opt = document.createElement("option");
-        opt.value = pl.id;
-        opt.textContent = `${pl.name} (${pl.channels.length})`;
-        sel.appendChild(opt);
-      }
-      const cur = activePlaylist();
-      state.activePlaylistId = cur.id;
-      sel.value = cur.id;
-      document.getElementById("deletePlaylistBtn").disabled = state.playlists.length <= 1;
-      document.getElementById("playlistInfo").textContent = `Showing only channels in "${cur.name}"`;
-    }
-
-    async function playChannel(ch) {
-      if (!ch) return;
-      state.activeId = ch.id;
-      saveState();
-
-      const statusLabel = isPlayable(ch) ? `${ch.type.toUpperCase()} stream` : "Slot ready (no URL yet)";
-      document.getElementById("nowTitle").textContent = ch.name;
-      document.getElementById("nowMeta").textContent = `${ch.country} • ${TAB_LABELS[ch.cat] || ch.cat} • ${statusLabel}`;
-
-      const pl = activePlaylist();
-      const inPl = pl.channels.includes(ch.id);
-      document.getElementById("favCurrentBtn").textContent = inPl ? "★ In List" : "☆ Add List";
-
-      destroyHls();
-      videoEl.pause();
-      videoEl.removeAttribute("src");
-      videoEl.load();
-      ytEl.src = "";
-
-      if (ch.type === "youtube" && ch.url) {
-        videoEl.style.display = "none";
-        fallbackEl.style.display = "none";
-        ytEl.style.display = "block";
-        const id = extractYouTubeId(ch.url);
-        ytEl.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
-      } else if (ch.type === "hls" && ch.url) {
-        ytEl.style.display = "none";
-        fallbackEl.style.display = "none";
-        videoEl.style.display = "block";
-
-        if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-          videoEl.src = ch.url;
-          videoEl.play().catch(() => {});
-        } else {
-          const Hls = await ensureHlsJs();
-          if (Hls && Hls.isSupported()) {
-            hlsInstance = new Hls({ maxBufferLength: 10, lowLatencyMode: false });
-            hlsInstance.loadSource(ch.url);
-            hlsInstance.attachMedia(videoEl);
-            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
-            hlsInstance.on(Hls.Events.ERROR, (_, data) => {
-              if (data.fatal) showFallback(ch, "This stream could not load (CORS, geo-block, or offline URL).");
-            });
-          } else {
-            showFallback(ch, "This TV browser does not support HLS here.");
-          }
-        }
-      } else {
-        showFallback(ch, "No link attached yet. Click Play Test Feed or Attach Stream URL.");
-      }
-
-      renderGrid();
-    }
-
-    function showFallback(ch, msg) {
-      ytEl.style.display = "none";
-      videoEl.style.display = "none";
-      fallbackEl.style.display = "block";
-      document.getElementById("fbTitle").textContent = ch.name;
-      document.getElementById("fbMsg").textContent = msg;
-    }
-
-    function filteredChannels() {
-      const q = state.search.trim().toLowerCase();
-      const all = allChannels();
-      const pl = activePlaylist();
-      return all.filter((ch) => {
-        const countryOk = state.country === "ALL" || String(ch.country).toUpperCase() === state.country;
-        const catOk = state.cat === "favorites" ? pl.channels.includes(ch.id) : ch.cat === state.cat;
-        const playableOk = !state.playableOnly || isPlayable(ch);
-        const searchOk = !q || ch.name.toLowerCase().includes(q);
-        return countryOk && catOk && playableOk && searchOk;
-      });
-    }
-
-    function renderGrid() {
-      syncCountrySelect();
-      syncPlaylistSelect();
-
-      document.querySelectorAll("#catTabs .pill").forEach((b) => {
-        b.classList.toggle("active", b.dataset.cat === state.cat);
-      });
-      document.getElementById("playableOnlyBtn").classList.toggle("active", state.playableOnly);
-      document.getElementById("searchInput").value = state.search;
-      document.getElementById("mainLayout").classList.toggle("chat-hidden", state.chatHidden);
-      document.getElementById("toggleChatBtn").textContent = state.chatHidden ? "Show Chat" : "Hide Chat";
-
-      const pl = activePlaylist();
-      document.getElementById("gridHeading").textContent =
-        state.cat === "favorites" ? `Playlist: ${pl.name}` : (TAB_LABELS[state.cat] || "Channels");
-
-      const list = filteredChannels();
-      const grid = document.getElementById("channelGrid");
-      document.getElementById("countLabel").textContent = `${list.length} channels`;
-      grid.innerHTML = "";
-
-      if (!list.length) {
-        grid.innerHTML = `<div class="card"><div class="card-sub">${
-          state.cat === "favorites"
-            ? `No channels in "${escapeHtml(pl.name)}" yet. Click + List on any channel to add it.`
-            : "No channels match this filter."
-        }</div></div>`;
-        return;
-      }
-
-      for (const ch of list) {
-        const inPl = pl.channels.includes(ch.id);
-        const isCustom = state.customChannels.some((c) => c.id === ch.id);
-        const card = document.createElement("div");
-        card.className = "card" + (ch.id === state.activeId ? " active" : "");
-        card.innerHTML = `
-          <div class="card-top">
-            <span class="badge">${escapeHtml(ch.country)}</span>
-            <span class="card-sub">${isPlayable(ch) ? ch.type.toUpperCase() : "No link"}</span>
-          </div>
-          <div class="card-title">${escapeHtml(ch.name)}</div>
-          <div class="card-actions">
-            <button class="btn primary" type="button" data-play="${ch.id}">Watch</button>
-            <button class="btn" type="button" data-pl="${ch.id}">${inPl ? "✓ List" : "+ List"}</button>
-            ${isCustom ? `<button class="btn danger" type="button" data-del="${ch.id}">Del</button>` : ""}
-          </div>
-        `;
-        grid.appendChild(card);
-      }
-    }
-
-    function renderChat() {
-      const log = document.getElementById("chatLog");
-      log.innerHTML = state.chat.map((m) =>
-        `<div class="msg"><strong>${escapeHtml(m.user)}:</strong> ${escapeHtml(m.text)}</div>`
-      ).join("");
-      log.scrollTop = log.scrollHeight;
-    }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-
-    function toggleChannelInPlaylist(id) {
-      const pl = activePlaylist();
-      const idx = pl.channels.indexOf(id);
-      if (idx >= 0) {
-        pl.channels.splice(idx, 1);
-        notify(`Removed from ${pl.name}`);
-      } else {
-        pl.channels.push(id);
-        notify(`Added to ${pl.name}`);
-      }
-      state.favorites = [...new Set(state.playlists.flatMap((p) => p.channels))];
-      saveState();
-      renderGrid();
-      if (id === state.activeId) {
-        document.getElementById("favCurrentBtn").textContent = pl.channels.includes(id) ? "★ In List" : "☆ Add List";
-      }
-    }
-
-    function stepChannel(delta) {
-      const pool = state.cat === "favorites"
-        ? activePlaylist().channels.map((id) => allChannels().find((c) => c.id === id)).filter(Boolean)
-        : allChannels();
-      if (!pool.length) return;
-      const idx = Math.max(0, pool.findIndex((c) => c.id === state.activeId));
-      const next = pool[(idx + delta + pool.length) % pool.length];
-      if (state.cat !== "favorites") state.cat = next.cat;
-      playChannel(next);
-    }
-
-    function skipToNextWorking() {
-      const playable = allChannels().filter(isPlayable);
-      if (!playable.length) return notify("No playable streams configured yet.");
-      const idx = playable.findIndex((c) => c.id === state.activeId);
-      const next = playable[(idx + 1) % playable.length];
-      state.cat = next.cat;
-      playChannel(next);
-    }
-
-    document.getElementById("countrySelect").addEventListener("change", (e) => {
-      state.country = e.target.value;
-      saveState();
-      renderGrid();
-    });
-
-    document.getElementById("playableOnlyBtn").addEventListener("click", () => {
-      state.playableOnly = !state.playableOnly;
-      saveState();
-      renderGrid();
-    });
-
-    document.getElementById("catTabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-cat]");
-      if (!btn) return;
-      state.cat = btn.dataset.cat;
-      saveState();
-      renderGrid();
-    });
-
-    let searchTimer = null;
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      const val = e.target.value;
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => {
-        state.search = val;
-        saveState();
-        renderGrid();
-      }, 120);
-    });
-
-    document.getElementById("playlistSelect").addEventListener("change", (e) => {
-      state.activePlaylistId = e.target.value;
-      saveState();
-      renderGrid();
-    });
-
-    document.getElementById("newPlaylistBtn").addEventListener("click", () => {
-      const name = prompt("New playlist name:");
-      if (!name || !name.trim()) return;
-      const pl = { id: "pl-" + Date.now(), name: name.trim().slice(0, 40), channels: [] };
-      state.playlists.push(pl);
-      state.activePlaylistId = pl.id;
-      saveState();
-      renderGrid();
-      notify(`Created "${pl.name}"`);
-    });
-
-    document.getElementById("deletePlaylistBtn").addEventListener("click", () => {
-      if (state.playlists.length <= 1) return;
-      const cur = activePlaylist();
-      state.playlists = state.playlists.filter((p) => p.id !== cur.id);
-      state.activePlaylistId = state.playlists[0].id;
-      saveState();
-      renderGrid();
-      notify(`Deleted "${cur.name}"`);
-    });
-
-    document.getElementById("playPlaylistBtn").addEventListener("click", () => {
-      const pl = activePlaylist();
-      const first = pl.channels.map((id) => allChannels().find((c) => c.id === id)).find(Boolean);
-      if (!first) return notify("This playlist is empty.");
-      playChannel(first);
-    });
-
-    document.getElementById("channelGrid").addEventListener("click", (e) => {
-      const playId = e.target.dataset.play;
-      const plId = e.target.dataset.pl;
-      const delId = e.target.dataset.del;
-      if (playId) {
-        const ch = allChannels().find((x) => x.id === playId);
-        playChannel(ch);
-      } else if (plId) {
-        toggleChannelInPlaylist(plId);
-      } else if (delId) {
-        state.customChannels = state.customChannels.filter((c) => c.id !== delId);
-        for (const pl of state.playlists) pl.channels = pl.channels.filter((id) => id !== delId);
-        saveState();
-        renderGrid();
-        notify("Channel removed.");
-      }
-    });
-
-    document.getElementById("favCurrentBtn").addEventListener("click", () => toggleChannelInPlaylist(state.activeId));
-    document.getElementById("prevBtn").addEventListener("click", () => stepChannel(-1));
-    document.getElementById("nextBtn").addEventListener("click", () => stepChannel(1));
-    document.getElementById("fbSkipBtn").addEventListener("click", skipToNextWorking);
-
-    document.getElementById("muteBtn").addEventListener("click", () => {
-      videoEl.muted = !videoEl.muted;
-      state.muted = videoEl.muted;
-      saveState();
-      updateMuteButton();
-    });
-
-    videoEl.addEventListener("volumechange", () => {
-      state.volume = videoEl.volume;
-      state.muted = videoEl.muted;
-      saveState();
-      updateMuteButton();
-    });
-
-    document.getElementById("toggleChatBtn").addEventListener("click", () => {
-      state.chatHidden = !state.chatHidden;
-      saveState();
-      renderGrid();
-    });
-
-    document.getElementById("surfBtn").addEventListener("click", skipToNextWorking);
-
-    document.getElementById("fsBtn").addEventListener("click", () => {
-      const el = document.getElementById("screen");
-      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-    });
-
-    window.addEventListener("keydown", (e) => {
-      const tag = document.activeElement && document.activeElement.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "n" || e.key === "N") stepChannel(1);
-      else if (e.key === "p" || e.key === "P") stepChannel(-1);
-      else if (e.key === "m" || e.key === "M") {
-        videoEl.muted = !videoEl.muted;
-        state.muted = videoEl.muted;
-        saveState();
-        updateMuteButton();
-      } else if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) {
-        const cards = [...document.querySelectorAll("#channelGrid .card button[data-play]")];
-        if (!cards.length) return;
-        const curIdx = cards.indexOf(document.activeElement);
-        const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-        const target = cards[(Math.max(0, curIdx) + step + cards.length) % cards.length];
-        if (target) {
-          e.preventDefault();
-          target.focus();
-        }
-      }
-    });
-
-    const addDialog = document.getElementById("addDialog");
-    function openAddForActive() {
-      const cur = allChannels().find((x) => x.id === state.activeId);
-      if (cur) {
-        document.getElementById("chName").value = cur.name;
-        document.getElementById("chCountry").value = cur.country || "US";
-        document.getElementById("chCat").value = cur.cat === "favorites" ? "live" : cur.cat;
-        document.getElementById("chType").value = cur.type === "youtube" ? "youtube" : "hls";
-        document.getElementById("chUrl").value = cur.url || "";
-      }
-      addDialog.showModal();
-    }
-    document.getElementById("openAddBtn").addEventListener("click", openAddForActive);
-    document.getElementById("fbAddBtn").addEventListener("click", openAddForActive);
-    document.getElementById("fbTestBtn").addEventListener("click", () => {
-      playChannel({ id: "test-feed", name: "Blender 24/7 Test", country: "US", cat: "live", type: "hls", url: TEST_HLS });
-    });
-
-    document.getElementById("addForm").addEventListener("submit", (e) => {
-      if (e.submitter && e.submitter.value === "cancel") return;
-      const name = document.getElementById("chName").value.trim();
-      const country = (document.getElementById("chCountry").value.trim() || "US").toUpperCase();
-      const cat = document.getElementById("chCat").value;
-      const type = document.getElementById("chType").value;
-      const url = document.getElementById("chUrl").value.trim();
-      if (!name || !url) return;
-
-      const ch = { id: "custom-" + Date.now(), name, country, cat, type, url };
-      state.customChannels = state.customChannels.slice(-299);
-      state.customChannels.push(ch);
-      state.cat = cat;
-      saveState();
-      playChannel(ch);
-      notify(`Saved "${name}"`);
-      e.target.reset();
-    });
-
-    const m3uDialog = document.getElementById("m3uDialog");
-    document.getElementById("openM3uBtn").addEventListener("click", () => m3uDialog.showModal());
-
-    function mapGroupToCat(group) {
-      const g = String(group || "").toLowerCase();
-      if (g.includes("movie") || g.includes("cinema") || g.includes("film")) return "movies";
-      if (g.includes("music") || g.includes("radio")) return "music";
-      if (g.includes("kid") || g.includes("child") || g.includes("toon")) return "kids";
-      return "live";
-    }
-
-    function parseM3uText(text, country) {
-      const lines = String(text || "").split(/\r?\n/);
-      const existingUrls = new Set(allChannels().map((c) => c.url).filter(Boolean));
-      const items = [];
-      let pendingName = "";
-      let pendingCat = "live";
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-        if (line.startsWith("#EXTINF:")) {
-          const grpMatch = line.match(/group-title="([^"]*)"/i);
-          pendingCat = mapGroupToCat(grpMatch ? grpMatch[1] : "");
-          const comma = line.lastIndexOf(",");
-          pendingName = comma >= 0 ? line.slice(comma + 1).trim() : "M3U Channel";
-        } else if (!line.startsWith("#") && /^https?:\/\//i.test(line) && !existingUrls.has(line)) {
-          existingUrls.add(line);
-          items.push({
-            id: "m3u-" + Date.now() + "-" + items.length,
-            name: pendingName || `Stream ${items.length + 1}`,
-            country,
-            cat: pendingCat,
-            type: "hls",
-            url: line
-          });
-          pendingName = "";
-          pendingCat = "live";
-        }
-      }
-      return items.slice(0, 150);
-    }
-
-    document.getElementById("m3uForm").addEventListener("submit", async (e) => {
-      if (e.submitter && e.submitter.value === "cancel") return;
-      const country = (document.getElementById("m3uCountry").value.trim() || "US").toUpperCase();
-      const url = document.getElementById("m3uUrl").value.trim();
-      let text = document.getElementById("m3uText").value.trim();
-
-      if (!text && url) {
-        try {
-          const res = await fetch(url);
-          if (res.ok) text = await res.text();
-        } catch (_) {}
-      }
-
-      const imported = parseM3uText(text, country);
-      if (imported.length) {
-        state.customChannels.push(...imported);
-        saveState();
-        renderGrid();
-        notify(`Imported ${imported.length} channels.`);
-      } else {
-        notify("No new channels imported.");
-      }
-      e.target.reset();
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({
-        customChannels: state.customChannels,
-        playlists: state.playlists,
-        activePlaylistId: state.activePlaylistId
-      }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "lovetv-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      notify("Exported lovetv-backup.json");
-    });
-
-    const jsonFileInput = document.getElementById("jsonFileInput");
-    document.getElementById("importJsonBtn").addEventListener("click", () => jsonFileInput.click());
-    jsonFileInput.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        const data = JSON.parse(await file.text());
-        if (Array.isArray(data.customChannels)) state.customChannels = data.customChannels.slice(0, 300);
-        if (Array.isArray(data.playlists) && data.playlists.length) {
-          state.playlists = data.playlists;
-          state.activePlaylistId = data.activePlaylistId || data.playlists[0].id;
-        }
-        saveState();
-        renderGrid();
-        notify("Backup restored.");
-      } catch (_) {
-        notify("Invalid JSON backup file.");
-      }
-      e.target.value = "";
-    });
-
-    document.getElementById("chatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      state.chat.push({ user: "You", text });
-      state.chat = state.chat.slice(-50);
-      saveState();
-      input.value = "";
-      renderChat();
-    });
-
-    document.getElementById("clearChatBtn").addEventListener("click", () => {
-      state.chat = [{ user: "Host", text: "Chat cleared." }];
-      saveState();
-      renderChat();
-    });
-
-    updateMuteButton();
-    renderGrid();
-    renderChat();
-    playChannel(allChannels().find((x) => x.id === state.activeId) || allChannels()[0]);
-  </script>
-</body>
-</html>
+        <label>URL or YouTube
