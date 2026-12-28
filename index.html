@@ -15,6 +15,20 @@
       --accent: #6fb3a8;
       --accent-2: #7ca4c8;
       --danger: #d97777;
+      --radius: 8px;
+    }
+
+    body.kids-mode {
+      --bg: #172136;
+      --surface: #22314f;
+      --surface-2: #2c4066;
+      --border: #47689e;
+      --text: #fff9ec;
+      --muted: #d6e4ff;
+      --accent: #ffd166;
+      --accent-2: #72efdd;
+      --danger: #ff7b9c;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; }
@@ -24,6 +38,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     button, input, select, textarea { font: inherit; color: inherit; }
@@ -58,7 +73,7 @@
       letter-spacing: 0.05em;
       padding: 6px 22px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       background: var(--bg);
       user-select: none;
       white-space: nowrap;
@@ -71,7 +86,7 @@
     .pill, .btn {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius);
       padding: 7px 11px;
       font-size: 0.9rem;
       cursor: pointer;
@@ -80,14 +95,14 @@
       background: var(--accent);
       color: #121619;
       border-color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
     }
-    .btn.danger { border-color: #5b383b; color: var(--danger); }
+    .btn.danger { border-color: #6b3d46; color: var(--danger); }
 
     .search, .select-compact {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius);
       padding: 7px 10px;
       font-size: 0.9rem;
     }
@@ -101,6 +116,22 @@
       flex-wrap: wrap;
       gap: 6px;
     }
+
+    .kids-banner {
+      display: none;
+      max-width: 1280px;
+      margin: 10px auto 0;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, #ff7b9c, #ffd166, #72efdd);
+      color: #151b29;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    body.kids-mode .kids-banner { display: flex; }
 
     main {
       max-width: 1280px;
@@ -121,7 +152,7 @@
     .player-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       overflow: hidden;
     }
 
@@ -172,7 +203,7 @@
       margin-top: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       padding: 10px 12px;
       display: flex;
       flex-wrap: wrap;
@@ -196,7 +227,7 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -207,7 +238,7 @@
     .badge {
       font-size: 0.74rem;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 6px;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--accent-2);
@@ -219,7 +250,7 @@
     .comments-box {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       padding: 10px;
       display: flex;
       flex-direction: column;
@@ -236,7 +267,7 @@
     .comment-item {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius);
       padding: 7px 9px;
       display: flex;
       flex-direction: column;
@@ -250,7 +281,7 @@
       min-height: 64px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius);
       padding: 7px 9px;
       font-size: 0.86rem;
     }
@@ -264,7 +295,7 @@
       background: var(--surface-2);
       border: 1px solid var(--accent);
       padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: var(--radius);
       font-size: 0.86rem;
       opacity: 0;
       pointer-events: none;
@@ -276,7 +307,7 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: var(--radius);
       padding: 14px;
       max-width: 480px;
       width: calc(100% - 24px);
@@ -286,7 +317,7 @@
     .field input, .field select, .field textarea {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: var(--radius);
       padding: 7px 9px;
     }
     .row { display: flex; justify-content: flex-end; gap: 8px; }
@@ -314,12 +345,17 @@
   </header>
 
   <nav class="tabs" id="catTabs">
-    <button class="pill active" data-cat="live" type="button">Live TV</button>
-    <button class="pill" data-cat="movies" type="button">Movies</button>
-    <button class="pill" data-cat="music" type="button">Music</button>
-    <button class="pill" data-cat="kids" type="button">Kids</button>
-    <button class="pill" data-cat="favorites" type="button">Favorites</button>
+    <button class="pill active" data-cat="live" type="button">📺 Live TV</button>
+    <button class="pill" data-cat="movies" type="button">🎬 Movies</button>
+    <button class="pill" data-cat="music" type="button">🎵 Music</button>
+    <button class="pill" data-cat="kids" type="button">🧸 Kids</button>
+    <button class="pill" data-cat="favorites" type="button">⭐ Favorites</button>
   </nav>
+
+  <div class="kids-banner" id="kidsBanner">
+    <span>🌈 Kids Zone Active — Big buttons, cartoons &amp; family picks!</span>
+    <button class="btn" id="kidsSurfBtn" type="button">🧸 Random Kids Pick</button>
+  </div>
 
   <main id="mainLayout">
     <section>
@@ -376,7 +412,7 @@
       </div>
 
       <div class="section-head">
-        <h3 id="gridHeading">Live TV</h3>
+        <h3 id="gridHeading">📺 Live TV</h3>
         <span class="now-meta" id="countLabel">0 channels</span>
       </div>
       <div class="grid" id="channelGrid"></div>
@@ -413,10 +449,10 @@
       <div class="field">
         <label>Tab</label>
         <select id="chCat">
-          <option value="live">Live TV</option>
-          <option value="movies">Movies</option>
-          <option value="music">Music</option>
-          <option value="kids">Kids</option>
+          <option value="live">📺 Live TV</option>
+          <option value="movies">🎬 Movies</option>
+          <option value="music">🎵 Music</option>
+          <option value="kids">🧸 Kids</option>
         </select>
       </div>
       <div class="field">
@@ -427,4 +463,639 @@
         </select>
       </div>
       <div class="field">
-        <label>URL or YouTube
+        <label>URL or YouTube Video ID</label>
+        <input id="chUrl" required placeholder="https://.../stream.m3u8 or dQw4w9WgXcQ" />
+      </div>
+      <div class="row">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn primary" value="default">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="m3uDialog">
+    <form method="dialog" id="m3uForm">
+      <h3 style="margin:0 0 8px;">Import M3U Playlist</h3>
+      <div class="field">
+        <label>M3U URL</label>
+        <input id="m3uUrl" value="https://iptv-org.github.io/iptv/countries/il.m3u" />
+      </div>
+      <div class="field">
+        <label>Default Country Code</label>
+        <input id="m3uCountry" value="IL" maxlength="8" />
+      </div>
+      <div class="field">
+        <label>Or Paste M3U Text</label>
+        <textarea id="m3uText" rows="5" placeholder="#EXTINF:-1,Example TV&#10;https://example.com/live.m3u8"></textarea>
+      </div>
+      <div class="row">
+        <button class="btn" value="cancel">Cancel</button>
+        <button class="btn primary" value="default">Import</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "lovetv_tabs_v1";
+    const TEST_HLS = "https://ireplay.tv/test/blender.m3u8";
+    const COUNTRY_M3U = {
+      IL: "https://iptv-org.github.io/iptv/countries/il.m3u",
+      US: "https://iptv-org.github.io/iptv/countries/us.m3u"
+    };
+    const TAB_LABELS = {
+      live: "📺 Live TV",
+      movies: "🎬 Movies",
+      music: "🎵 Music",
+      kids: "🧸 Kids",
+      favorites: "⭐ Favorites"
+    };
+
+    const DEFAULT_CHANNELS = [
+      { id: "us-live-test", name: "Blender 24/7 Test", country: "US", cat: "live", type: "hls", url: TEST_HLS },
+      { id: "us-movies-test", name: "Classic Cinema Test", country: "US", cat: "movies", type: "hls", url: TEST_HLS },
+      { id: "us-music-test", name: "Beats & Loops Test", country: "US", cat: "music", type: "hls", url: TEST_HLS },
+      { id: "us-kids-test", name: "Cartoon Playground Test", country: "US", cat: "kids", type: "hls", url: TEST_HLS },
+      { id: "il-slot-kan", name: "Kan 11 (Slot)", country: "IL", cat: "live", type: "none", url: "" },
+      { id: "il-slot-keshet", name: "Keshet 12 (Slot)", country: "IL", cat: "live", type: "none", url: "" },
+      { id: "il-slot-reshet", name: "Reshet 13 (Slot)", country: "IL", cat: "live", type: "none", url: "" }
+    ];
+
+    const state = {
+      country: "ALL",
+      cat: "live",
+      search: "",
+      playableOnly: true,
+      autoSkip: true,
+      commentsHidden: false,
+      volume: 1,
+      muted: false,
+      activeId: "us-live-test",
+      playlists: [{ id: "default-favs", name: "My Favorites", channels: [] }],
+      activePlaylistId: "default-favs",
+      customChannels: [],
+      lastFeedSync: "",
+      comments: {}
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") Object.assign(state, saved);
+    } catch (_) {}
+
+    if (!Array.isArray(state.playlists) || !state.playlists.length) {
+      state.playlists = [{ id: "default-favs", name: "My Favorites", channels: [] }];
+      state.activePlaylistId = "default-favs";
+    }
+    if (!state.comments || typeof state.comments !== "object") state.comments = {};
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    let toastTimer = null;
+    function notify(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function allChannels() { return [...DEFAULT_CHANNELS, ...state.customChannels]; }
+    function activeChannel() { return allChannels().find((x) => x.id === state.activeId) || DEFAULT_CHANNELS[0]; }
+    function activePlaylist() { return state.playlists.find((p) => p.id === state.activePlaylistId) || state.playlists[0]; }
+    function isPlayable(ch) { return Boolean(ch && ch.type && ch.type !== "none" && ch.url); }
+
+    let hlsInstance = null;
+    let hlsScriptPromise = null;
+    let skipAttempts = 0;
+    let skipTimer = null;
+    const videoEl = document.getElementById("videoEl");
+    const ytEl = document.getElementById("ytEl");
+    const fallbackEl = document.getElementById("fallbackEl");
+    videoEl.volume = Math.min(1, Math.max(0, Number(state.volume) || 1));
+    videoEl.muted = Boolean(state.muted);
+
+    function destroyHls() {
+      clearTimeout(skipTimer);
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+    }
+
+    function ensureHlsJs() {
+      if (window.Hls) return Promise.resolve(window.Hls);
+      if (hlsScriptPromise) return hlsScriptPromise;
+      hlsScriptPromise = new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.light.min.js";
+        s.onload = () => resolve(window.Hls || null);
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+      });
+      return hlsScriptPromise;
+    }
+
+    function extractYouTubeId(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(?:youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{6,})/);
+      return m ? m[1] : s.split("&")[0];
+    }
+
+    function updateMuteButton() {
+      document.getElementById("muteBtn").textContent = videoEl.muted ? "Unmute" : "Mute";
+    }
+
+    function syncKidsMode() {
+      document.body.classList.toggle("kids-mode", state.cat === "kids");
+    }
+
+    function syncCountrySelect() {
+      const sel = document.getElementById("countrySelect");
+      const codes = new Set(["ALL", "IL", "US"]);
+      for (const ch of allChannels()) if (ch.country) codes.add(String(ch.country).toUpperCase());
+      const prev = state.country;
+      sel.innerHTML = "";
+      for (const code of codes) {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = code === "ALL" ? "All Countries" : code === "IL" ? "Israel (IL)" : code === "US" ? "USA (US)" : code;
+        sel.appendChild(opt);
+      }
+      sel.value = codes.has(prev) ? prev : "ALL";
+      state.country = sel.value;
+    }
+
+    function syncPlaylistSelect() {
+      const bar = document.getElementById("playlistBar");
+      bar.style.display = state.cat === "favorites" ? "flex" : "none";
+      if (state.cat !== "favorites") return;
+      const sel = document.getElementById("playlistSelect");
+      sel.innerHTML = "";
+      for (const pl of state.playlists) {
+        const opt = document.createElement("option");
+        opt.value = pl.id;
+        opt.textContent = `${pl.name} (${pl.channels.length})`;
+        sel.appendChild(opt);
+      }
+      const cur = activePlaylist();
+      state.activePlaylistId = cur.id;
+      sel.value = cur.id;
+      document.getElementById("deletePlaylistBtn").disabled = state.playlists.length <= 1;
+    }
+
+    function handleStreamFailure(ch, msg) {
+      showFallback(ch, msg);
+      if (state.autoSkip && skipAttempts < 6) {
+        skipAttempts += 1;
+        skipTimer = setTimeout(() => skipToNextWorking(true), 1600);
+      } else {
+        skipAttempts = 0;
+      }
+    }
+
+    async function playChannel(ch, isAuto = false) {
+      if (!ch) return;
+      if (!isAuto) skipAttempts = 0;
+      state.activeId = ch.id;
+      saveState();
+
+      const statusLabel = isPlayable(ch) ? `${ch.type.toUpperCase()} stream` : "Slot ready (no URL yet)";
+      document.getElementById("nowTitle").textContent = ch.name;
+      document.getElementById("nowMeta").textContent = `${ch.country} • ${TAB_LABELS[ch.cat] || ch.cat} • ${statusLabel}`;
+
+      const pl = activePlaylist();
+      document.getElementById("favCurrentBtn").textContent = pl.channels.includes(ch.id) ? "★ In List" : "☆ Add List";
+
+      destroyHls();
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      ytEl.src = "";
+
+      if (ch.type === "youtube" && ch.url) {
+        videoEl.style.display = "none";
+        fallbackEl.style.display = "none";
+        ytEl.style.display = "block";
+        ytEl.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(extractYouTubeId(ch.url))}?autoplay=1&rel=0`;
+      } else if (ch.type === "hls" && ch.url) {
+        ytEl.style.display = "none";
+        fallbackEl.style.display = "none";
+        videoEl.style.display = "block";
+
+        if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+          videoEl.src = ch.url;
+          videoEl.play().catch(() => handleStreamFailure(ch, "Playback blocked or offline."));
+        } else {
+          const Hls = await ensureHlsJs();
+          if (Hls && Hls.isSupported()) {
+            hlsInstance = new Hls({ maxBufferLength: 10, lowLatencyMode: false });
+            hlsInstance.loadSource(ch.url);
+            hlsInstance.attachMedia(videoEl);
+            hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+              skipAttempts = 0;
+              videoEl.play().catch(() => {});
+            });
+            hlsInstance.on(Hls.Events.ERROR, (_, data) => {
+              if (data.fatal) handleStreamFailure(ch, "Stream failed (CORS, geo-block, or offline URL).");
+            });
+          } else {
+            showFallback(ch, "This TV browser does not support HLS here.");
+          }
+        }
+      } else {
+        showFallback(ch, "No link attached yet. Load IL/US feeds, play the test feed, or attach a URL.");
+      }
+
+      renderGrid();
+      renderComments();
+    }
+
+    function showFallback(ch, msg) {
+      ytEl.style.display = "none";
+      videoEl.style.display = "none";
+      fallbackEl.style.display = "block";
+      document.getElementById("fbTitle").textContent = ch.name;
+      document.getElementById("fbMsg").textContent = msg;
+    }
+
+    function filteredChannels() {
+      const q = state.search.trim().toLowerCase();
+      const pl = activePlaylist();
+      return allChannels().filter((ch) => {
+        const countryOk = state.country === "ALL" || String(ch.country).toUpperCase() === state.country;
+        const catOk = state.cat === "favorites" ? pl.channels.includes(ch.id) : ch.cat === state.cat;
+        const playableOk = !state.playableOnly || isPlayable(ch);
+        const searchOk = !q || ch.name.toLowerCase().includes(q);
+        return countryOk && catOk && playableOk && searchOk;
+      });
+    }
+
+    function renderGrid() {
+      syncKidsMode();
+      syncCountrySelect();
+      syncPlaylistSelect();
+
+      document.querySelectorAll("#catTabs .pill").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+      document.getElementById("playableOnlyBtn").classList.toggle("active", state.playableOnly);
+      document.getElementById("autoSkipBtn").classList.toggle("active", state.autoSkip);
+      document.getElementById("searchInput").value = state.search;
+      document.getElementById("mainLayout").classList.toggle("panel-hidden", state.commentsHidden);
+      document.getElementById("toggleCommentsBtn").textContent = state.commentsHidden ? "Show Comments" : "Hide Comments";
+      document.getElementById("feedStatus").textContent = state.lastFeedSync
+        ? `Synced: ${state.lastFeedSync}`
+        : "Feeds: Load IL or US public M3U for continuous channels";
+
+      const pl = activePlaylist();
+      document.getElementById("gridHeading").textContent =
+        state.cat === "favorites" ? `⭐ Playlist: ${pl.name}` : (TAB_LABELS[state.cat] || "Channels");
+
+      const list = filteredChannels();
+      const grid = document.getElementById("channelGrid");
+      document.getElementById("countLabel").textContent = `${list.length} channels`;
+      grid.innerHTML = "";
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><div class="card-sub">${
+          state.playableOnly
+            ? "No playable channels in this tab/filter. Click Playable Only to view slots or Load IL/US List."
+            : "No channels match this filter."
+        }</div></div>`;
+        return;
+      }
+
+      for (const ch of list) {
+        const inPl = pl.channels.includes(ch.id);
+        const isCustom = state.customChannels.some((c) => c.id === ch.id);
+        const commentCount = (state.comments[ch.id] || []).length;
+        const card = document.createElement("div");
+        card.className = "card" + (ch.id === state.activeId ? " active" : "");
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge">${escapeHtml(ch.country)}</span>
+            <span class="card-sub">${isPlayable(ch) ? ch.type.toUpperCase() : "No link"}${commentCount ? ` • ${commentCount} note${commentCount === 1 ? "" : "s"}` : ""}</span>
+          </div>
+          <div class="card-title">${escapeHtml(ch.name)}</div>
+          <div class="card-actions">
+            <button class="btn primary" type="button" data-play="${ch.id}">Watch</button>
+            <button class="btn" type="button" data-pl="${ch.id}">${inPl ? "✓ List" : "+ List"}</button>
+            ${isCustom ? `<button class="btn danger" type="button" data-del="${ch.id}">Del</button>` : ""}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function mapGroupToCat(group) {
+      const g = String(group || "").toLowerCase();
+      if (g.includes("movie") || g.includes("cinema") || g.includes("film")) return "movies";
+      if (g.includes("music") || g.includes("radio")) return "music";
+      if (g.includes("kid") || g.includes("child") || g.includes("toon") || g.includes("cartoon")) return "kids";
+      return "live";
+    }
+
+    function parseM3uText(text, country, limit = 200) {
+      const lines = String(text || "").split(/\r?\n/);
+      const existingUrls = new Set(allChannels().map((c) => c.url).filter(Boolean));
+      const items = [];
+      let name = "";
+      let cat = "live";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith("#EXTINF:")) {
+          const grp = line.match(/group-title="([^"]*)"/i);
+          cat = mapGroupToCat(grp ? grp[1] : "");
+          const comma = line.lastIndexOf(",");
+          name = comma >= 0 ? line.slice(comma + 1).trim() : "M3U Channel";
+        } else if (!line.startsWith("#") && /^https?:\/\//i.test(line) && !existingUrls.has(line)) {
+          existingUrls.add(line);
+          items.push({
+            id: `m3u-${country.toLowerCase()}-${Date.now()}-${items.length}`,
+            name: name || `Stream ${items.length + 1}`,
+            country,
+            cat,
+            type: "hls",
+            url: line
+          });
+          name = "";
+          cat = "live";
+          if (items.length >= limit) break;
+        }
+      }
+      return items;
+    }
+
+    async function loadCountryFeed(countryCode) {
+      const url = COUNTRY_M3U[countryCode];
+      if (!url) return;
+      notify(`Loading ${countryCode} M3U...`);
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const added = parseM3uText(text, countryCode, 200);
+        if (added.length) {
+          state.customChannels = [...state.customChannels, ...added].slice(-400);
+          state.country = countryCode;
+          state.lastFeedSync = `${countryCode} (${added.length} added)`;
+          saveState();
+          renderGrid();
+          notify(`Added ${added.length} ${countryCode} channels.`);
+        } else {
+          notify(`No new ${countryCode} channels to add.`);
+        }
+      } catch (_) {
+        notify(`Could not fetch ${countryCode} M3U directly (CORS/network).`);
+      }
+    }
+
+    function skipToNextWorking(isAuto = false) {
+      const pool = filteredChannels().filter(isPlayable);
+      const fallbackPool = pool.length ? pool : allChannels().filter(isPlayable);
+      if (!fallbackPool.length) return notify("No playable streams available.");
+      const idx = fallbackPool.findIndex((c) => c.id === state.activeId);
+      const next = fallbackPool[(idx + 1) % fallbackPool.length];
+      playChannel(next, isAuto);
+    }
+
+    function stepChannel(delta) {
+      const pool = filteredChannels();
+      if (!pool.length) return;
+      const idx = Math.max(0, pool.findIndex((c) => c.id === state.activeId));
+      playChannel(pool[(idx + delta + pool.length) % pool.length]);
+    }
+
+    function toggleChannelInPlaylist(id) {
+      const pl = activePlaylist();
+      const idx = pl.channels.indexOf(id);
+      if (idx >= 0) pl.channels.splice(idx, 1);
+      else pl.channels.push(id);
+      saveState();
+      renderGrid();
+      if (id === state.activeId) {
+        document.getElementById("favCurrentBtn").textContent = pl.channels.includes(id) ? "★ In List" : "☆ Add List";
+      }
+    }
+
+    document.getElementById("loadIlBtn").addEventListener("click", () => loadCountryFeed("IL"));
+    document.getElementById("loadUsBtn").addEventListener("click", () => loadCountryFeed("US"));
+    document.getElementById("countrySelect").addEventListener("change", (e) => { state.country = e.target.value; saveState(); renderGrid(); });
+    document.getElementById("playableOnlyBtn").addEventListener("click", () => { state.playableOnly = !state.playableOnly; saveState(); renderGrid(); });
+    document.getElementById("autoSkipBtn").addEventListener("click", () => { state.autoSkip = !state.autoSkip; saveState(); renderGrid(); });
+    document.getElementById("catTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      state.cat = btn.dataset.cat;
+      saveState();
+      renderGrid();
+    });
+
+    document.getElementById("kidsSurfBtn").addEventListener("click", () => {
+      const kids = allChannels().filter((c) => c.cat === "kids" && isPlayable(c));
+      if (!kids.length) return notify("No playable kids streams yet.");
+      const pick = kids[Math.floor(Math.random() * kids.length)];
+      playChannel(pick);
+    });
+
+    let searchTimer = null;
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const val = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => { state.search = val; saveState(); renderGrid(); }, 120);
+    });
+
+    document.getElementById("playlistSelect").addEventListener("change", (e) => { state.activePlaylistId = e.target.value; saveState(); renderGrid(); });
+    document.getElementById("newPlaylistBtn").addEventListener("click", () => {
+      const name = prompt("New playlist name:");
+      if (!name || !name.trim()) return;
+      const pl = { id: "pl-" + Date.now(), name: name.trim().slice(0, 40), channels: [] };
+      state.playlists.push(pl);
+      state.activePlaylistId = pl.id;
+      saveState();
+      renderGrid();
+    });
+    document.getElementById("deletePlaylistBtn").addEventListener("click", () => {
+      if (state.playlists.length <= 1) return;
+      const cur = activePlaylist();
+      state.playlists = state.playlists.filter((p) => p.id !== cur.id);
+      state.activePlaylistId = state.playlists[0].id;
+      saveState();
+      renderGrid();
+    });
+    document.getElementById("playPlaylistBtn").addEventListener("click", () => {
+      const first = activePlaylist().channels.map((id) => allChannels().find((c) => c.id === id)).find(Boolean);
+      if (first) playChannel(first);
+      else notify("Playlist is empty.");
+    });
+
+    document.getElementById("channelGrid").addEventListener("click", (e) => {
+      const playId = e.target.dataset.play;
+      const plId = e.target.dataset.pl;
+      const delId = e.target.dataset.del;
+      if (playId) playChannel(allChannels().find((x) => x.id === playId));
+      else if (plId) toggleChannelInPlaylist(plId);
+      else if (delId) {
+        state.customChannels = state.customChannels.filter((c) => c.id !== delId);
+        for (const pl of state.playlists) pl.channels = pl.channels.filter((id) => id !== delId);
+        delete state.comments[delId];
+        saveState();
+        renderGrid();
+        renderComments();
+      }
+    });
+
+    document.getElementById("favCurrentBtn").addEventListener("click", () => toggleChannelInPlaylist(state.activeId));
+    document.getElementById("prevBtn").addEventListener("click", () => stepChannel(-1));
+    document.getElementById("nextBtn").addEventListener("click", () => stepChannel(1));
+    document.getElementById("surfBtn").addEventListener("click", () => skipToNextWorking(false));
+    document.getElementById("fbSkipBtn").addEventListener("click", () => skipToNextWorking(false));
+    document.getElementById("fbTestBtn").addEventListener("click", () => playChannel(DEFAULT_CHANNELS[0]));
+    document.getElementById("toggleCommentsBtn").addEventListener("click", () => {
+      state.commentsHidden = !state.commentsHidden;
+      saveState();
+      renderGrid();
+    });
+    document.getElementById("fsBtn").addEventListener("click", () => { const el = document.getElementById("screen"); if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); });
+    document.getElementById("muteBtn").addEventListener("click", () => { videoEl.muted = !videoEl.muted; state.muted = videoEl.muted; saveState(); updateMuteButton(); });
+    videoEl.addEventListener("volumechange", () => { state.volume = videoEl.volume; state.muted = videoEl.muted; saveState(); updateMuteButton(); });
+
+    const addDialog = document.getElementById("addDialog");
+    function openAddForActive() {
+      const cur = activeChannel();
+      if (cur) {
+        document.getElementById("chName").value = cur.name;
+        document.getElementById("chCountry").value = cur.country || "IL";
+        document.getElementById("chCat").value = cur.cat === "favorites" ? "live" : cur.cat;
+        document.getElementById("chType").value = cur.type === "youtube" ? "youtube" : "hls";
+        document.getElementById("chUrl").value = cur.url || "";
+      }
+      addDialog.showModal();
+    }
+    document.getElementById("openAddBtn").addEventListener("click", openAddForActive);
+    document.getElementById("fbAddBtn").addEventListener("click", openAddForActive);
+    document.getElementById("addForm").addEventListener("submit", (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      const name = document.getElementById("chName").value.trim();
+      const country = (document.getElementById("chCountry").value.trim() || "IL").toUpperCase();
+      const cat = document.getElementById("chCat").value;
+      const type = document.getElementById("chType").value;
+      const url = document.getElementById("chUrl").value.trim();
+      if (!name || !url) return;
+      const ch = { id: "custom-" + Date.now(), name, country, cat, type, url };
+      state.customChannels = [...state.customChannels, ch].slice(-400);
+      state.cat = cat;
+      saveState();
+      playChannel(ch);
+      e.target.reset();
+    });
+
+    const m3uDialog = document.getElementById("m3uDialog");
+    document.getElementById("openM3uBtn").addEventListener("click", () => m3uDialog.showModal());
+    document.getElementById("m3uForm").addEventListener("submit", async (e) => {
+      if (e.submitter && e.submitter.value === "cancel") return;
+      const country = (document.getElementById("m3uCountry").value.trim() || "IL").toUpperCase();
+      const url = document.getElementById("m3uUrl").value.trim();
+      let text = document.getElementById("m3uText").value.trim();
+      if (!text && url) {
+        try { const res = await fetch(url); if (res.ok) text = await res.text(); } catch (_) {}
+      }
+      const added = parseM3uText(text, country, 200);
+      if (added.length) {
+        state.customChannels = [...state.customChannels, ...added].slice(-400);
+        state.lastFeedSync = `${country} (${added.length} added)`;
+        saveState();
+        renderGrid();
+        notify(`Imported ${added.length} channels.`);
+      }
+      e.target.reset();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({
+        customChannels: state.customChannels,
+        playlists: state.playlists,
+        activePlaylistId: state.activePlaylistId,
+        comments: state.comments
+      }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lovetv-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    document.getElementById("importJsonBtn").addEventListener("click", () => jsonFileInput.click());
+    jsonFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.customChannels)) state.customChannels = data.customChannels.slice(0, 400);
+        if (Array.isArray(data.playlists) && data.playlists.length) {
+          state.playlists = data.playlists;
+          state.activePlaylistId = data.activePlaylistId || data.playlists[0].id;
+        }
+        if (data.comments && typeof data.comments === "object") state.comments = data.comments;
+        saveState();
+        renderGrid();
+        renderComments();
+        notify("Backup restored.");
+      } catch (_) { notify("Invalid JSON backup."); }
+      e.target.value = "";
+    });
+
+    function renderComments() {
+      const ch = activeChannel();
+      const list = state.comments[ch.id] || [];
+      document.getElementById("commentsHeading").textContent = `Comments • ${ch.name}`;
+      const log = document.getElementById("commentsLog");
+      if (!list.length) {
+        log.innerHTML = `<div class="comment-item"><span class="comment-meta">No comments on this channel yet.</span></div>`;
+        return;
+      }
+      log.innerHTML = list.map((c) => `
+        <div class="comment-item">
+          <div>${escapeHtml(c.text)}</div>
+          <div class="comment-meta">${escapeHtml(c.time)}</div>
+        </div>
+      `).join("");
+      log.scrollTop = log.scrollHeight;
+    }
+
+    document.getElementById("commentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("commentInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const ch = activeChannel();
+      const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      const prev = state.comments[ch.id] || [];
+      state.comments[ch.id] = [...prev, { text, time }].slice(-50);
+      saveState();
+      input.value = "";
+      renderComments();
+      renderGrid();
+      notify("Comment saved.");
+    });
+
+    document.getElementById("clearCommentsBtn").addEventListener("click", () => {
+      const ch = activeChannel();
+      delete state.comments[ch.id];
+      saveState();
+      renderComments();
+      renderGrid();
+      notify("Comments cleared.");
+    });
+
+    updateMuteButton();
+    renderGrid();
+    renderComments();
+    playChannel(activeChannel());
+  </script>
+</body>
+</html>
