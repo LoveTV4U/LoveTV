@@ -30,7 +30,7 @@
     body.cinema-dim nav.tabs,
     body.cinema-dim .side-panel,
     body.cinema-dim .dock-grid,
-    body.cinema-dim .hidden-catalog {
+    body.cinema-dim .channels-catalog {
       opacity: 0.22;
       transition: opacity 0.25s ease;
     }
@@ -38,7 +38,7 @@
     body.cinema-dim nav.tabs:hover,
     body.cinema-dim .side-panel:hover,
     body.cinema-dim .dock-grid:hover,
-    body.cinema-dim .hidden-catalog:hover {
+    body.cinema-dim .channels-catalog:hover {
       opacity: 1;
     }
 
@@ -278,13 +278,13 @@
     }
     .helper-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
-    details.hidden-catalog {
+    details.channels-catalog {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 10px 12px;
     }
-    details.hidden-catalog > summary {
+    details.channels-catalog > summary {
       cursor: pointer;
       font-weight: 700;
       display: flex;
@@ -455,7 +455,8 @@
   </header>
 
   <nav class="tabs" id="catTabs">
-    <button class="pill active" data-cat="live" type="button">📺 Live TV</button>
+    <button class="pill active" data-cat="all" type="button">🌐 All Channels</button>
+    <button class="pill" data-cat="documentary" type="button">🎞️ Documentary</button>
     <button class="pill" data-cat="movies" type="button">🎬 Movies</button>
     <button class="pill" data-cat="music" type="button">🎵 Music</button>
     <button class="pill" data-cat="kids" type="button">🧸 Kids</button>
@@ -506,7 +507,7 @@
             </div>
           </div>
           <div class="helper-strip">
-            <span id="feedStatus">Feeds: iptv-org IL &amp; US + category lists</span>
+            <span id="feedStatus">Feeds: iptv-org IL, US, Documentary &amp; category lists</span>
             <div class="helper-actions">
               <button class="btn primary" id="reloadFeedsBtn" type="button">Reload Feeds</button>
               <button class="btn" id="loadFreeTvBtn" type="button">Free-TV Fallback</button>
@@ -516,9 +517,9 @@
           </div>
         </section>
 
-        <details class="hidden-catalog" id="catalogDrawer">
+        <details class="channels-catalog" id="catalogDrawer" open>
           <summary>
-            <span id="catalogSummary">📋 Hidden Channel List (0)</span>
+            <span id="catalogSummary">📋 All Channels List (0)</span>
             <span class="now-meta">Click to expand / collapse</span>
           </summary>
           <div class="catalog-controls">
@@ -588,7 +589,7 @@
       <div class="field">
         <label>Tab</label>
         <select id="chCat">
-          <option value="live">📺 Live TV</option>
+          <option value="documentary">🎞️ Documentary</option>
           <option value="movies">🎬 Movies</option>
           <option value="music">🎵 Music</option>
           <option value="kids">🧸 Kids</option>
@@ -648,10 +649,12 @@
 
   <script>
     const AUTO_SKIP = true;
-    const STORAGE_KEY = "lovetv_release_v1";
+    const STORAGE_KEY = "lovetv_release_v2";
+    const LEGACY_STORAGE_KEY = "lovetv_release_v1";
     const FEEDS = {
       IL: "https://iptv-org.github.io/iptv/countries/il.m3u",
       US: "https://iptv-org.github.io/iptv/countries/us.m3u",
+      DOCUMENTARY: "https://iptv-org.github.io/iptv/categories/documentary.m3u",
       MOVIES: "https://iptv-org.github.io/iptv/categories/movies.m3u",
       MUSIC: "https://iptv-org.github.io/iptv/categories/music.m3u",
       KIDS: "https://iptv-org.github.io/iptv/categories/kids.m3u",
@@ -659,21 +662,22 @@
       FREE_TV: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8"
     };
     const TAB_LABELS = {
-      live: "📺 Live TV",
+      all: "🌐 All Channels",
+      documentary: "🎞️ Documentary",
       movies: "🎬 Movies",
       music: "🎵 Music",
       kids: "🧸 Kids",
       favorites: "⭐ Favorites"
     };
     const STARTERS = [
-      { id: "yt-nasa", name: "NASA Live (YouTube)", country: "US", cat: "live", type: "youtube", url: "21X5lGlDOfg" },
+      { id: "yt-nasa", name: "NASA Live (YouTube)", country: "US", cat: "documentary", type: "youtube", url: "21X5lGlDOfg" },
       { id: "yt-lofi", name: "Lo-Fi Radio (YouTube)", country: "US", cat: "music", type: "youtube", url: "jfKfPfyJRdk" },
       { id: "yt-kids", name: "Kids Storytime (YouTube)", country: "GLOBAL", cat: "kids", type: "youtube", url: "aqz-KE-bpKQ" },
       { id: "yt-movie", name: "Open Movie Reel (YouTube)", country: "GLOBAL", cat: "movies", type: "youtube", url: "ysz5S6PUM-U" }
     ];
 
     const state = {
-      cat: "live",
+      cat: "all",
       country: "ALL",
       search: "",
       muted: false,
@@ -684,14 +688,25 @@
       recentIds: [],
       channels: [...STARTERS],
       feedbackEndpoint: "",
-      loaded: { live: false, movies: false, music: false, kids: false }
+      loaded: { all: false, documentary: false, movies: false, music: false, kids: false }
     };
 
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+      const saved = JSON.parse(raw || "null");
       if (saved && typeof saved === "object") {
         Object.assign(state, saved);
-        if (!state.loaded) state.loaded = { live: false, movies: false, music: false, kids: false };
+        if (state.cat === "live") state.cat = "all";
+        state.loaded = {
+          all: Boolean(saved.loaded && saved.loaded.live),
+          documentary: false,
+          movies: Boolean(saved.loaded && saved.loaded.movies),
+          music: Boolean(saved.loaded && saved.loaded.music),
+          kids: Boolean(saved.loaded && saved.loaded.kids)
+        };
+        if (Array.isArray(state.channels)) {
+          state.channels = state.channels.map((c) => ({ ...c, cat: c.cat === "live" ? "documentary" : c.cat }));
+        }
       }
     } catch (_) {}
 
@@ -736,7 +751,7 @@
       if (hay.includes("kid") || hay.includes("child") || hay.includes("toon") || hay.includes("cartoon") || hay.includes("nick") || hay.includes("disney")) return "kids";
       if (hay.includes("movie") || hay.includes("cinema") || hay.includes("film") || hay.includes("box office")) return "movies";
       if (hay.includes("music") || hay.includes("radio") || hay.includes("mtv") || hay.includes("hits") || hay.includes("fm")) return "music";
-      return "live";
+      return "documentary";
     }
 
     function hashUrl(str) {
@@ -745,7 +760,7 @@
       return Math.abs(h).toString(36);
     }
 
-    function parseM3u(text, countryCode, forcedCat = "", limit = 300) {
+    function parseM3u(text, countryCode, forcedCat = "", limit = Infinity) {
       const lines = String(text || "").split(/\r?\n/);
       const seen = new Set(state.channels.map((c) => c.url));
       const out = [];
@@ -782,45 +797,60 @@
       for (const ch of items) {
         if (!byUrl.has(ch.url)) byUrl.set(ch.url, ch);
       }
-      state.channels = Array.from(byUrl.values()).slice(-1400);
+      state.channels = Array.from(byUrl.values()).slice(-4000);
+    }
+
+    function updateAuditStatus(prefix = "") {
+      const ilCount = state.channels.filter((c) => c.country === "IL").length;
+      const usCount = state.channels.filter((c) => c.country === "US").length;
+      const docCount = state.channels.filter((c) => c.cat === "documentary").length;
+      const summary = `IL: ${ilCount} • US: ${usCount} • Doc: ${docCount} • Total: ${state.channels.length}`;
+      document.getElementById("feedStatus").textContent = prefix ? `${prefix} (${summary})` : summary;
     }
 
     async function loadIlAndUs(force = false) {
-      if (!force && state.loaded.live) return;
+      if (!force && state.loaded.all) {
+        updateAuditStatus("Cached");
+        return;
+      }
       document.getElementById("feedStatus").textContent = "Syncing IL & US...";
       const results = await Promise.allSettled([
         fetch(FEEDS.IL).then((r) => (r.ok ? r.text() : Promise.reject())),
         fetch(FEEDS.US).then((r) => (r.ok ? r.text() : Promise.reject()))
       ]);
       const added = [];
-      if (results[0].status === "fulfilled") added.push(...parseM3u(results[0].value, "IL", "", 200));
-      if (results[1].status === "fulfilled") added.push(...parseM3u(results[1].value, "US", "", 250));
+      if (results[0].status === "fulfilled") added.push(...parseM3u(results[0].value, "IL", ""));
+      if (results[1].status === "fulfilled") added.push(...parseM3u(results[1].value, "US", ""));
       if (added.length) {
         mergeChannels(added);
-        state.loaded.live = true;
+        state.loaded.all = true;
         saveState();
-        document.getElementById("feedStatus").textContent = `Synced IL + US (+${added.length})`;
+        updateAuditStatus(`Synced +${added.length}`);
         renderAll();
       } else {
-        document.getElementById("feedStatus").textContent = "IL/US fetch blocked; using starters";
+        updateAuditStatus("IL/US fetch blocked; using starters");
       }
     }
 
     async function loadCategoryFeed(cat, force = false) {
-      if (cat === "live" || cat === "favorites") return;
+      if (cat === "all" || cat === "favorites") return;
       if (!force && state.loaded[cat]) return;
       document.getElementById("feedStatus").textContent = `Syncing ${TAB_LABELS[cat]} feed...`;
-      const urls = cat === "kids" ? [FEEDS.KIDS, FEEDS.FAMILY] : cat === "movies" ? [FEEDS.MOVIES] : [FEEDS.MUSIC];
+      const urls =
+        cat === "kids" ? [FEEDS.KIDS, FEEDS.FAMILY]
+        : cat === "movies" ? [FEEDS.MOVIES]
+        : cat === "music" ? [FEEDS.MUSIC]
+        : [FEEDS.DOCUMENTARY];
       const results = await Promise.allSettled(urls.map((u) => fetch(u).then((r) => (r.ok ? r.text() : Promise.reject()))));
       const added = [];
       for (const res of results) {
-        if (res.status === "fulfilled") added.push(...parseM3u(res.value, "GLOBAL", cat, 260));
+        if (res.status === "fulfilled") added.push(...parseM3u(res.value, "GLOBAL", cat));
       }
       if (added.length) {
         mergeChannels(added);
         state.loaded[cat] = true;
         saveState();
-        document.getElementById("feedStatus").textContent = `${TAB_LABELS[cat]} synced (+${added.length})`;
+        updateAuditStatus(`${TAB_LABELS[cat]} +${added.length}`);
         renderAll();
       }
     }
@@ -859,12 +889,12 @@
               url: line
             });
             name = "";
-            if (added.length >= 150) break;
           }
         }
         if (added.length) {
           mergeChannels(added);
           saveState();
+          updateAuditStatus(`Free-TV +${added.length}`);
           renderAll();
           notify(`Added ${added.length} fallback streams.`);
         } else {
@@ -879,7 +909,7 @@
       const q = state.search.trim().toLowerCase();
       return state.channels.filter((ch) => {
         const cOk = state.country === "ALL" || ch.country === state.country;
-        const tOk = cat === "favorites" ? state.favorites.includes(ch.id) : ch.cat === cat;
+        const tOk = cat === "all" ? true : cat === "favorites" ? state.favorites.includes(ch.id) : ch.cat === cat;
         const sOk = !q || ch.name.toLowerCase().includes(q) || ch.country.toLowerCase().includes(q);
         return cOk && tOk && sOk;
       });
@@ -1057,7 +1087,7 @@
 
       const pool = tabPool();
       const cap = state.showAllCatalog ? pool.length : Math.min(pool.length, 150);
-      document.getElementById("catalogSummary").textContent = `📋 Hidden ${TAB_LABELS[state.cat] || "Channel"} List (${pool.length})`;
+      document.getElementById("catalogSummary").textContent = `📋 ${TAB_LABELS[state.cat] || "Channels"} List (${pool.length})`;
       document.getElementById("catalogShowing").textContent = `Showing ${cap} of ${pool.length} channels`;
       document.getElementById("toggleAllCatalogBtn").textContent = state.showAllCatalog ? "Show First 150" : "Show All";
       document.getElementById("catalogList").innerHTML = pool.slice(0, cap).map((ch) => `
@@ -1182,6 +1212,7 @@
         if (Array.isArray(parsed.channels)) mergeChannels(parsed.channels);
         if (Array.isArray(parsed.favorites)) state.favorites = Array.from(new Set([...state.favorites, ...parsed.favorites]));
         saveState();
+        updateAuditStatus("Imported");
         renderAll();
         notify("Backup imported.");
       } catch (_) {
@@ -1195,7 +1226,7 @@
       const cur = findChannel(state.activeId);
       document.getElementById("chName").value = cur.name;
       document.getElementById("chCountry").value = ["IL", "US", "GLOBAL"].includes(cur.country) ? cur.country : "US";
-      document.getElementById("chCat").value = state.cat === "favorites" ? "live" : state.cat;
+      document.getElementById("chCat").value = state.cat === "favorites" || state.cat === "all" ? "documentary" : state.cat;
       document.getElementById("chUrl").value = cur.url || "";
       addDialog.showModal();
     }
@@ -1226,10 +1257,11 @@
       if (!text && url) {
         try { const r = await fetch(url); if (r.ok) text = await r.text(); } catch (_) {}
       }
-      const parsed = parseM3u(text, country, "", 250);
+      const parsed = parseM3u(text, country, "");
       if (parsed.length) {
         mergeChannels(parsed);
         saveState();
+        updateAuditStatus(`Imported +${parsed.length}`);
         renderAll();
         notify(`Imported ${parsed.length} channels.`);
       }
@@ -1274,6 +1306,7 @@
     });
 
     document.getElementById("muteBtn").textContent = videoEl.muted ? "Unmute" : "Mute";
+    updateAuditStatus();
     renderAll();
     playChannel(findChannel(state.activeId), false);
     loadIlAndUs(false);
